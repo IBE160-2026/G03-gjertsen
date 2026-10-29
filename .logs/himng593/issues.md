@@ -1,5 +1,7 @@
 # Åpne punkter
 
 - [ ] 2026-10-29 [innarbeid-tilbakemelding-product-brief](999-2026-10-29-10-45-00-innarbeid-tilbakemelding-product-brief.md) — PRD gjenstår (konsulentens kjerneflyt først, leder-dashbord som egen epic)
-- [ ] 2026-10-29 [innarbeid-tilbakemelding-product-brief](999-2026-10-29-10-45-00-innarbeid-tilbakemelding-product-brief.md) — avklar om LLM faktisk skal brukes til hint-formulering (og nøkkelhåndtering) før PRD/arkitektur
-- [ ] 2026-10-29 [innarbeid-tilbakemelding-product-brief](999-2026-10-29-10-45-00-innarbeid-tilbakemelding-product-brief.md) — verifiser antakelsen om norsk helligdagskalender/standard ferieuttak i Beregningsregler når datalaget bygges
+- [ ] 2026-10-29 [innarbeid-tilbakemelding-product-brief](999-2026-10-29-10-45-00-innarbeid-tilbakemelding-product-brief.md) — avklar om LLM faktisk skal brukes til hint-formulering (og nøkkelhåndtering) før PRD/arkitektur — `webapp/src/lib/llm.ts` har nå et kjørbart, valgfritt forslag til hvordan, men selve beslutningen er ikke tatt
+- [x] 2026-10-29 [innarbeid-tilbakemelding-product-brief](999-2026-10-29-10-45-00-innarbeid-tilbakemelding-product-brief.md) — verifiser antakelsen om norsk helligdagskalender/standard ferieuttak i Beregningsregler når datalaget bygges (løst 2026-10-29: `webapp/src/lib/calendar.ts` beregner helligdager med påske-algoritmen i stedet for å hardkode datoer, se [webapp-dashboard-mvp](998-2026-10-29-11-14-00-webapp-dashboard-mvp.md))
+- [ ] 2026-10-29 [webapp-dashboard-mvp](998-2026-10-29-11-14-00-webapp-dashboard-mvp.md) — ingen automatiserte e2e-/browser-tester for skjemaflytene (planlegging, timeføring) i repoet, kun enhetstester av beregningslaget og manuell visuell QA denne økten
+- [ ] 2026-10-29 [webapp-dashboard-mvp](998-2026-10-29-11-14-00-webapp-dashboard-mvp.md) — dobbeltsjekk at `ANTHROPIC_API_KEY` i en lokal `.env.local` aldri havner i git, hvis/når noen faktisk tar den i bruk
