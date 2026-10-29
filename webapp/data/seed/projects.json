@@ -1,0 +1,50 @@
+[
+  {
+    "id": "p1",
+    "navn": "Kjernebank-modernisering",
+    "kunde": "Nordvest Bank",
+    "fakturerbar": true
+  },
+  {
+    "id": "p2",
+    "navn": "Netthandel-plattform",
+    "kunde": "Molde Handel AS",
+    "fakturerbar": true
+  },
+  {
+    "id": "p3",
+    "navn": "Lagerstyringssystem",
+    "kunde": "Romsdal Logistikk",
+    "fakturerbar": true
+  },
+  {
+    "id": "p4",
+    "navn": "Pasientportal",
+    "kunde": "Helse Nordvest",
+    "fakturerbar": true
+  },
+  {
+    "id": "p5",
+    "navn": "Fiskeri-dataplattform",
+    "kunde": "Havbruk Vest",
+    "fakturerbar": true
+  },
+  {
+    "id": "p6",
+    "navn": "Reiseplanlegger",
+    "kunde": "Fjord Reiser",
+    "fakturerbar": true
+  },
+  {
+    "id": "p7",
+    "navn": "HR-system",
+    "kunde": "Kommune Nord",
+    "fakturerbar": true
+  },
+  {
+    "id": "p8",
+    "navn": "Internt verktøy / administrasjon",
+    "kunde": "—",
+    "fakturerbar": false
+  }
+]
