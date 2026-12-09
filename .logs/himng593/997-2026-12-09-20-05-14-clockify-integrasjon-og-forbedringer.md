@@ -28,10 +28,10 @@ Brukeren ba om at «alt skal forbedres» og om forslag til API-er for å hente n
 - **Tester:** 21 → 48, alle grønne. Nye filer: `tests/validering.test.ts`, `tests/clockify.test.ts` (mocket fetch) og `tests/store.test.ts`, pluss utvidet `tests/calendar.test.ts`. `tsc --noEmit`, lint og bygg er rene.
 - **Kjøretest** med `AS_OF_DATE=idag` mot den ekte Clockify-kontoen: synken returnerte 200 med 0 føringer, fordi kontoen ikke har timer ennå. Valideringsfeilene ga 400 med riktige meldinger, ført og slettet føring fungerte, og sidene `/`, `/konsulent/k1` og `/leder/leder-1` ga 200.
 - **Nøkler:** Clockify-nøkkelen ligger i `webapp/.env.local`, gitignorert og verifisert med `git check-ignore`. `.env.example` hadde aldri vært i git fordi `.env*` også ignorerte den. Lagt til `!.env.example` i `webapp/.gitignore`, og fila dokumenterer nå alle nøklene. README har fått en ny seksjon om API-nøkler og hvordan Clockify-synken fungerer.
+- **Ende-til-ende mot Clockify:** etter avtale med brukeren ble det opprettet 4 føringer merket «TEST fra Claude» i Clockify (7.–9.12: 7,5 t Alpha, 4 t Beta, 3,5 t Internal ikke-fakturerbar, 6 t Alpha). `AS_OF_DATE=idag` er satt i `.env.local`. Synk på k1 (Vilde Andersen): 4 nye føringer og 2 nye prosjekter, fakturerbare timer YTD 1349,5 → 1367 (+17,5), grad 82,2 % → 83,2 %. Ny synk ga 0 nye, så duplikater unngås. Føringene vises på /konsulent/k1.
 - Kodeendringene er ikke committet. Bare denne loggen er committet.
 
 ### Åpne punkter
-- Clockify-synken er bare kjørt mot en tom konto. Den er ikke verifisert med ekte timeføringer ennå (før noen timer i Clockify og trykk «Hent timer fra Clockify» med `AS_OF_DATE=idag`).
 - Med `AS_OF_DATE=idag` i desember blir «kommende måned» januar 2027. Varselregelen blander da 2026-YTD med tilgjengelige timer i 2027, og ingen har plan for 2027-01. Resultatet er varsel også for konsulenter over målet (k1: 82 % mot mål 80 %, men varsel). Vurder hvordan regelen skal håndtere årsskiftet.
 - Clockify-nøkkelen hører til én person, og timene hentes inn for den konsulenten man står på. Det finnes ingen kobling mellom Clockify-bruker og konsulent ennå.
 - `src/lib/llm.ts` bruker `claude-haiku-4-5-20251001`, som er en eldre modell og bør oppdateres.
