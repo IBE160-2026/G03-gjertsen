@@ -1,19 +1,17 @@
-// Brukes av leder-dashbordet: liste over konsulenter (ev. filtrert på
-// lederId) med ferdig beregnet UtilizationSnapshot for hver.
-import { NextResponse, type NextRequest } from "next/server";
-import { hentKonsulenter, hentKonsulenterForLeder } from "@/lib/store";
+// Konsulentene i den innloggede brukerens synsfelt (PRD FR-20), med ferdig
+// beregnet UtilizationSnapshot for hver.
+import { NextResponse } from "next/server";
+import { krevBruker } from "@/lib/api";
 import { beregnSnapshot } from "@/lib/domain";
+import { hentKonsulent } from "@/lib/store";
+import { synligeKonsulenter } from "@/lib/tilgang";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
-  const lederId = req.nextUrl.searchParams.get("lederId");
-  const konsulenter = lederId ? hentKonsulenterForLeder(lederId) : hentKonsulenter();
-
-  const resultat = konsulenter.map((k) => ({
-    konsulent: k,
-    snapshot: beregnSnapshot(k.id),
-  }));
-
-  return NextResponse.json(resultat);
+export async function GET() {
+  const b = await krevBruker();
+  if (!b.ok) return b.svar;
+  return NextResponse.json(
+    synligeKonsulenter(b.verdi).map((id) => ({ konsulent: hentKonsulent(id), snapshot: beregnSnapshot(id) })),
+  );
 }

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "pf-1",
+    "navn": "Bank og handel",
+    "lederId": "leder-2"
+  },
+  {
+    "id": "pf-2",
+    "navn": "Helse og offentlig",
+    "lederId": "leder-3"
+  }
+]

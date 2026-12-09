@@ -1,34 +1,22 @@
+// En konsulents status. Konsulenten selv og ledere med konsulenten i
+// synsfeltet har tilgang (PRD FR-20).
 import { NextResponse } from "next/server";
-import {
-  hentKonsulent,
-  hentPlan,
-  hentProsjekter,
-  hentTimeføringer,
-  hentMeta,
-} from "@/lib/store";
-import { beregnSnapshot, nesteMåned } from "@/lib/domain";
+import { krevKonsulent } from "@/lib/api";
+import { beregnSnapshot, hentHistorikk } from "@/lib/domain";
+import { hentProsjekter } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const konsulent = hentKonsulent(id);
-  if (!konsulent) {
-    return NextResponse.json({ feil: "Fant ikke konsulenten." }, { status: 404 });
-  }
-
-  const { asOfDate } = hentMeta();
-  const kommendeMåned = nesteMåned(asOfDate);
-  const snapshot = beregnSnapshot(id);
-  const plan = hentPlan(id, kommendeMåned);
-  const prosjekter = hentProsjekter();
-
-  // Siste 14 dagers historikk, nyeste først — nok til å vise konsulenten
-  // hva som nylig er ført, uten å sende hele årets datamengde til klienten.
-  const historikk = hentTimeføringer(id)
-    .filter((e) => e.dato <= asOfDate)
-    .sort((a, b) => (a.dato < b.dato ? 1 : -1))
-    .slice(0, 14);
-
-  return NextResponse.json({ konsulent, snapshot, plan, prosjekter, historikk, kommendeMåned });
+  const tilgang = await krevKonsulent(id, { skriv: false });
+  if (!tilgang.ok) return tilgang.svar;
+  const { bruker, konsulent } = tilgang.verdi;
+  return NextResponse.json({
+    konsulent,
+    snapshot: beregnSnapshot(id),
+    prosjekter: hentProsjekter(),
+    // Ledere ser status, ikke enkeltføringer (PRD §7).
+    historikk: bruker.id === id ? hentHistorikk(id) : undefined,
+  });
 }

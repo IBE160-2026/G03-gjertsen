@@ -1,3 +1,4 @@
+import { tall } from "@/lib/format";
 /**
  * Fremdriftslinje for faktureringsgrad mot mål. Bruker sekvensiell blå
  * (magnitude), ikke statusfargene — statusen vises separat med StatusBadge.
@@ -18,9 +19,9 @@ export function UtilizationMeter({
     <div className="w-full">
       <div className="flex items-baseline justify-between mb-1.5">
         <span className="text-2xl font-semibold tabular-nums">
-          {(faktureringsgrad * 100).toFixed(1)} %
+          {tall(faktureringsgrad * 100, 1)} %
         </span>
-        <span className="text-sm text-text-secondary">mål: {(mål * 100).toFixed(0)} %</span>
+        <span className="text-sm text-text-secondary">mål: {tall(mål * 100, 0)} %</span>
       </div>
       <div
         className="relative h-3 w-full rounded-full overflow-hidden"
@@ -38,7 +39,7 @@ export function UtilizationMeter({
         <div
           className="absolute top-0 h-full w-0.5"
           style={{ left: `${målProsent}%`, backgroundColor: "var(--foreground)", opacity: 0.6 }}
-          title={`Mål: ${(mål * 100).toFixed(0)} %`}
+          title={`Mål: ${tall(mål * 100, 0)} %`}
         />
       </div>
     </div>

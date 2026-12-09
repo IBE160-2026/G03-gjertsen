@@ -3,48 +3,66 @@
     "id": "p1",
     "navn": "Kjernebank-modernisering",
     "kunde": "Nordvest Bank",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-1"
   },
   {
     "id": "p2",
     "navn": "Netthandel-plattform",
     "kunde": "Molde Handel AS",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-1"
   },
   {
     "id": "p3",
     "navn": "Lagerstyringssystem",
     "kunde": "Romsdal Logistikk",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-1",
+    "åpen": {
+      "timerPerUke": 15,
+      "notat": "Trenger en backend-utvikler til integrasjonen mot lagerrobotene.",
+      "åpnet": "2026-10-26"
+    }
   },
   {
     "id": "p4",
     "navn": "Pasientportal",
     "kunde": "Helse Nordvest",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-2",
+    "åpen": {
+      "timerPerUke": 22.5,
+      "notat": "Ny modul for timebestilling — oppstart i november.",
+      "åpnet": "2026-10-27"
+    }
   },
   {
     "id": "p5",
     "navn": "Fiskeri-dataplattform",
     "kunde": "Havbruk Vest",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-2"
   },
   {
     "id": "p6",
     "navn": "Reiseplanlegger",
     "kunde": "Fjord Reiser",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-1"
   },
   {
     "id": "p7",
     "navn": "HR-system",
     "kunde": "Kommune Nord",
-    "fakturerbar": true
+    "fakturerbar": true,
+    "portefoljeId": "pf-2"
   },
   {
     "id": "p8",
     "navn": "Internt verktøy / administrasjon",
     "kunde": "—",
-    "fakturerbar": false
+    "fakturerbar": false,
+    "portefoljeId": null
   }
 ]

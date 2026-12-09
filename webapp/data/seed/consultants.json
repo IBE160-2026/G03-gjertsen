@@ -2,181 +2,151 @@
   {
     "id": "k1",
     "navn": "Vilde Andersen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k2",
     "navn": "Kristian Johansen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k3",
     "navn": "Aksel Kristiansen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k4",
     "navn": "Hedda Larsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k5",
     "navn": "Oskar Andersen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k6",
     "navn": "Sara Andersen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k7",
     "navn": "Elias Jørgensen",
-    "mål": 0.85,
-    "lederId": "leder-1"
+    "mål": 0.85
   },
   {
     "id": "k8",
     "navn": "Oskar Haugen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k9",
     "navn": "Oskar Olsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k10",
     "navn": "Vilde Johannessen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k11",
     "navn": "Filip Pedersen",
-    "mål": 0.7,
-    "lederId": "leder-1"
+    "mål": 0.7
   },
   {
     "id": "k12",
     "navn": "Tobias Hagen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k13",
     "navn": "Andreas Dahl",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k14",
     "navn": "Aksel Andreassen",
-    "mål": 0.85,
-    "lederId": "leder-1"
+    "mål": 0.85
   },
   {
     "id": "k15",
     "navn": "Sofie Pettersen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k16",
     "navn": "Isak Jørgensen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k17",
     "navn": "Ingrid Halvorsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k18",
     "navn": "Marte Berg",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k19",
     "navn": "Vilde Jacobsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k20",
     "navn": "Filip Johnsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k21",
     "navn": "Kristian Eriksen",
-    "mål": 0.85,
-    "lederId": "leder-1"
+    "mål": 0.85
   },
   {
     "id": "k22",
     "navn": "Henrik Jensen",
-    "mål": 0.7,
-    "lederId": "leder-1"
+    "mål": 0.7
   },
   {
     "id": "k23",
     "navn": "Nora Lund",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k24",
     "navn": "Amalie Haugen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k25",
     "navn": "Isak Pedersen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k26",
     "navn": "Filip Eriksen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k27",
     "navn": "Vilde Halvorsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k28",
     "navn": "Henrik Jørgensen",
-    "mål": 0.85,
-    "lederId": "leder-1"
+    "mål": 0.85
   },
   {
     "id": "k29",
     "navn": "Vilde Lund",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   },
   {
     "id": "k30",
     "navn": "Aksel Johnsen",
-    "mål": 0.8,
-    "lederId": "leder-1"
+    "mål": 0.8
   }
 ]

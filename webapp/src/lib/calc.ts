@@ -93,21 +93,27 @@ export function genererHint({
   if (etterslepTimer <= 0) {
     return `Du ligger på eller over årsmålet. Fortsett som planlagt${månedTekst}, og hold et øye med tempoet videre.`;
   }
-  const rundetEtterslep = Math.round(etterslepTimer * 10) / 10;
+  const rundetEtterslep = norsk(Math.round(etterslepTimer * 10) / 10);
   if (gjenståendeVirkedager <= 0) {
     return `Du ligger ${rundetEtterslep} timer bak årsmålet, og det er ingen gjenstående virkedager å fordele det på${månedTekst}. Vurder å ta igjen etterslepet i påfølgende måned.`;
   }
-  const timerPerDag =
+  const timerPerDagTall =
     Math.round((etterslepTimer / gjenståendeVirkedager) * 10) / 10;
+  const timerPerDag = norsk(timerPerDagTall);
   const hvor = prosjektNavn ? ` på ${prosjektNavn}` : "";
 
   // Mer enn en hel arbeidsdag ekstra er ikke en reell anbefaling — da er
   // etterslepet for stort til å tas igjen i løpet av én måned, og hintet
   // bør si det ærlig i stedet for å foreslå et urealistisk timetall.
-  if (timerPerDag > STANDARD_ARBEIDSDAG_TIMER) {
+  if (timerPerDagTall > STANDARD_ARBEIDSDAG_TIMER) {
     const måneder = Math.ceil(etterslepTimer / (gjenståendeVirkedager * STANDARD_ARBEIDSDAG_TIMER));
     return `Du ligger ${rundetEtterslep} timer bak årsmålet — for mye til å ta igjen${månedTekst} alene, selv med 100 % fakturerbar tid. Planlegg for å ta igjen etterslepet over omtrent ${måneder} måneder${hvor}.`;
   }
 
   return `Du ligger ${rundetEtterslep} timer bak årsmålet. Hvis du legger ${timerPerDag} ekstra fakturerbar time/dag${hvor}${månedTekst}, tar du igjen etterslepet.`;
+}
+
+/** Tall med norsk desimalkomma, f.eks. 390,6. */
+function norsk(x: number): string {
+  return x.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
 }

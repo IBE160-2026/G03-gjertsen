@@ -1,73 +1,64 @@
-import { notFound } from "next/navigation";
+// Lederens skrivebeskyttede visning av én konsulent (PRD FR-15): samme tall
+// som konsulentens eget dashbord, men uten skjemaer — og uten enkeltføringer
+// og trendinnsikt, som er konsulentens egne (PRD §7).
 import Link from "next/link";
-import { hentLeder, hentKonsulent, hentPlan, hentProsjektMap, hentMeta } from "@/lib/store";
-import { beregnSnapshot, nesteMåned } from "@/lib/domain";
+import { AppShell, Kort } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { UtilizationMeter } from "@/components/UtilizationMeter";
+import { beregnSnapshot, lagKapasitetGrunnlag } from "@/lib/domain";
+import { ukeoversikt } from "@/lib/kapasitet";
+import { krevLederKonsulentSide } from "@/lib/side";
+import { tall } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-// Lederens read-only innblikk i én konsulent: samme tall som konsulentens
-// eget dashbord, men UTEN skjemaene for å føre timer eller planlegge —
-// det er konsulentens egne handlinger (se brief.md, leder-rollen avgrenset).
-export default async function LederKonsulentPage({
-  params,
-}: {
-  params: Promise<{ id: string; konsulentId: string }>;
-}) {
+export default async function LederKonsulentSide({ params }: PageProps<"/leder/[id]/konsulent/[konsulentId]">) {
   const { id, konsulentId } = await params;
-  const leder = hentLeder(id);
-  const konsulent = hentKonsulent(konsulentId);
-  if (!leder || !konsulent || konsulent.lederId !== leder.id) notFound();
-
-  const { asOfDate } = hentMeta();
-  const kommendeMåned = nesteMåned(asOfDate);
+  const { bruker, konsulent } = await krevLederKonsulentSide(id, konsulentId);
   const snapshot = beregnSnapshot(konsulentId)!;
-  const plan = hentPlan(konsulentId, kommendeMåned);
-  const prosjektMap = hentProsjektMap();
+  const g = lagKapasitetGrunnlag(konsulentId)!;
+  const framover = ukeoversikt(g, g.idag, 8);
+  const fmt = (t: number) => t.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
-      <div className="mb-6">
-        <Link href={`/leder/${id}`} className="text-sm text-text-secondary hover:underline">
-          ← Tilbake til team-oversikt
+    <AppShell bruker={bruker} aktiv={`/leder/${id}`} bredde="max-w-3xl">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Link href={`/leder/${id}`} className="text-sm text-text-secondary hover:underline">
+            ← Teamoversikt
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{konsulent.navn}</h1>
+          <p className="text-sm text-text-secondary">Skrivebeskyttet visning</p>
+        </div>
+        <Link href={`/leder/${id}/meldinger?med=${konsulentId}`} className="knapp knapp-primær">
+          Send melding
         </Link>
       </div>
-
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold">{konsulent.navn}</h1>
-        <p className="text-text-secondary">
-          Leders visning (skrivebeskyttet) — data per {asOfDate}
-        </p>
-      </header>
-
-      <section className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-medium">Faktureringsgrad år-til-dato</h2>
-          <StatusBadge severity={snapshot.severity} />
-        </div>
-        <UtilizationMeter faktureringsgrad={snapshot.faktureringsgradYTD} mål={snapshot.mål} />
-      </section>
-
-      <section className="mt-5 rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm">
-        <h2 className="mb-2 font-medium">Hint til konsulenten</h2>
-        <p className="text-[15px] leading-relaxed">{snapshot.hint}</p>
-      </section>
-
-      <section className="mt-5 rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm">
-        <h2 className="mb-2 font-medium capitalize">Deklarert plan — {kommendeMåned}</h2>
-        {plan && plan.valg.length > 0 ? (
-          <ul className="space-y-1 text-sm">
-            {plan.valg.map((v, i) => (
-              <li key={i}>
-                {prosjektMap.get(v.prosjektId)?.navn ?? v.prosjektId}: <strong>{v.timerPerDag} t/dag</strong>
+      <div className="space-y-5">
+        <Kort tittel="Faktureringsgrad år-til-dato" handling={<StatusBadge severity={snapshot.severity} />}>
+          <UtilizationMeter faktureringsgrad={snapshot.faktureringsgradYTD} mål={snapshot.mål} />
+          <p className="mt-3 text-sm text-text-secondary">
+            {tall(snapshot.fakturerbareTimerYTD, 1)} t fakturert av forventet {tall(snapshot.forventetFakturerbareTimerYTD, 1)} t.
+          </p>
+        </Kort>
+        <Kort tittel="Hint til konsulenten">
+          <p className="text-[15px] leading-relaxed">{snapshot.hint}</p>
+        </Kort>
+        <Kort tittel="Planlagt de neste åtte ukene">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {framover.map((u) => (
+              <li
+                key={u.mandag}
+                className="rounded-lg border px-3 py-2 text-sm"
+                style={{ borderColor: u.uplanlagt > 0 ? "var(--status-critical)" : "var(--surface-border)", background: u.uplanlagt > 0 ? "var(--status-critical-bg)" : undefined }}
+              >
+                <div className="font-medium">Uke {u.ukenr}</div>
+                {u.uplanlagt > 0 ? <div style={{ color: "var(--status-critical)" }}>{fmt(u.uplanlagt)} t ledig</div> : <div className="text-text-secondary">✓ Fullt planlagt</div>}
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-sm text-text-secondary">Ingen plan deklarert ennå.</p>
-        )}
-      </section>
-    </main>
+        </Kort>
+      </div>
+    </AppShell>
   );
 }

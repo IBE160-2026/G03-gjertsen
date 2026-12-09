@@ -1,18 +1,26 @@
-// Kobler sammen datalaget (store.ts) med kalender- og beregningsreglene
-// (calendar.ts, calc.ts) til ferdige UtilizationSnapshot-er for UI-et.
-// Dette er stedet "konsulentens dashbord" og "leder-dashbordet" begge henter
-// tallene sine fra — de to flytene henger sammen fordi de deler denne
-// funksjonen og den samme underliggende dataen.
+// Kobler sammen datalaget (store.ts) med kalender-, kapasitets- og
+// beregningsreglene (calendar.ts, kapasitet.ts, calc.ts) til ferdige
+// UtilizationSnapshot-er for UI-et. Konsulentens dashbord og
+// teamoversikten henter tallene sine herfra — de henger sammen fordi de
+// deler disse funksjonene og den samme underliggende dataen.
 
-import {
-  tilgjengeligeTimerForPeriode,
-  virkedagerIMåned,
-  førsteDagIMåned,
-  førsteDagINesteMåned,
-} from "./calendar";
+import { tilgjengeligeTimerForPeriode, leggTilDagerISO, førsteDagIMåned, førsteDagINesteMåned } from "./calendar";
 import { beregnFaktureringsgrad, beregnVarsel, genererHint } from "./calc";
-import { hentKonsulent, hentPlan, hentProsjektMap, hentTimeføringer, hentMeta } from "./store";
-import type { UtilizationSnapshot } from "./types";
+import {
+  datoerIPeriode,
+  fraværPerDag,
+  planlagtIPeriode,
+  tilgjengeligeTimerPåDag,
+  type KapasitetGrunnlag,
+} from "./kapasitet";
+import {
+  hentAsOfDate,
+  hentKonsulent,
+  hentPlanblokker,
+  hentProsjektMap,
+  hentTimeføringer,
+} from "./store";
+import type { KommendePeriode, TimeEntry, UtilizationSnapshot } from "./types";
 
 const MÅNEDSNAVN = [
   "januar", "februar", "mars", "april", "mai", "juni",
@@ -26,82 +34,107 @@ export function nesteMåned(iso: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export function måledNavn(måned: string): string {
+export function månedNavn(måned: string): string {
   const [, m] = måned.split("-").map(Number);
   return MÅNEDSNAVN[m - 1];
 }
 
 /**
- * Beregner en fullstendig UtilizationSnapshot for en konsulent: faktureringsgrad
- * år-til-dato, varselregel mot kommende måned (basert på deklarert plan), og
- * et regelbasert hint. Se brief.md -> "Beregningsregler" for formlene.
+ * Perioden varselregelen vurderer (PRD §5 punkt 2): neste kalendermåned,
+ * men i desember resten av desember — målet er årlig, så varselet skal
+ * aldri blande to år.
  */
-export function beregnSnapshot(konsulentId: string): UtilizationSnapshot | undefined {
+export function kommendePeriode(asOfDate: string): KommendePeriode {
+  if (asOfDate.slice(5, 7) === "12") {
+    return { fra: leggTilDagerISO(asOfDate, 1), til: `${asOfDate.slice(0, 4)}-12-31`, navn: "resten av desember" };
+  }
+  const måned = nesteMåned(asOfDate);
+  return {
+    fra: førsteDagIMåned(måned),
+    til: leggTilDagerISO(førsteDagINesteMåned(måned), -1),
+    navn: månedNavn(måned),
+  };
+}
+
+/** Alt kapasitetsberegningene trenger for én konsulent. */
+export function lagKapasitetGrunnlag(konsulentId: string): KapasitetGrunnlag | undefined {
   const konsulent = hentKonsulent(konsulentId);
   if (!konsulent) return undefined;
+  return {
+    føringer: hentTimeføringer(konsulentId),
+    blokker: hentPlanblokker(konsulentId),
+    prosjekter: hentProsjektMap(),
+    mål: konsulent.mål,
+    idag: hentAsOfDate(),
+  };
+}
 
-  const { asOfDate } = hentMeta();
-  const year = Number(asOfDate.slice(0, 4));
-  const yearStart = `${year}-01-01`;
-  const dagenEtterAsOf = (() => {
-    const d = new Date(asOfDate + "T00:00:00");
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10);
-  })();
-  const kommendeMåned = nesteMåned(asOfDate);
+/**
+ * Siste 14 føringer fram til asOfDate, nyeste først — nok til å vise
+ * konsulenten hva som nylig er ført, uten å sende hele årets datamengde.
+ */
+export function hentHistorikk(konsulentId: string): TimeEntry[] {
+  const asOfDate = hentAsOfDate();
+  return hentTimeføringer(konsulentId)
+    .filter((e) => e.dato <= asOfDate)
+    .sort((a, b) => (a.dato < b.dato ? 1 : a.dato > b.dato ? -1 : 0))
+    .slice(0, 14);
+}
 
-  const entries = hentTimeføringer(konsulentId);
-  const fakturerbareTimerYTD = entries
-    .filter((e) => e.type === "fakturerbar" && e.dato <= asOfDate)
+/**
+ * Beregner en fullstendig UtilizationSnapshot for en konsulent: faktureringsgrad
+ * år-til-dato, varselregel mot kommende periode (basert på planblokkene), og
+ * et regelbasert hint. Formlene: brief.md "Beregningsregler" + PRD §5.
+ */
+export function beregnSnapshot(konsulentId: string): UtilizationSnapshot | undefined {
+  const g = lagKapasitetGrunnlag(konsulentId);
+  if (!g) return undefined;
+  const asOfDate = g.idag;
+  const yearStart = `${asOfDate.slice(0, 4)}-01-01`;
+
+  const fakturerbareTimerYTD = g.føringer
+    .filter((e) => e.type === "fakturerbar" && e.dato >= yearStart && e.dato <= asOfDate)
     .reduce((s, e) => s + e.timer, 0);
-  const fraværstimerYTD = entries
-    .filter((e) => (e.type === "ferie" || e.type === "sykdom") && e.dato <= asOfDate)
+  const fraværstimerYTD = g.føringer
+    .filter((e) => (e.type === "ferie" || e.type === "sykdom") && e.dato >= yearStart && e.dato <= asOfDate)
     .reduce((s, e) => s + e.timer, 0);
-
   const tilgjengeligeTimerYTD = tilgjengeligeTimerForPeriode(
     yearStart,
-    dagenEtterAsOf,
+    leggTilDagerISO(asOfDate, 1),
     fraværstimerYTD,
   );
-  const tilgjengeligeTimerKommendeMåned = tilgjengeligeTimerForPeriode(
-    førsteDagIMåned(kommendeMåned),
-    førsteDagINesteMåned(kommendeMåned),
-    0, // ingen fravær registrert for en fremtidig måned i v1
-  );
 
-  const plan = hentPlan(konsulentId, kommendeMåned);
-  const gjenståendeVirkedager = virkedagerIMåned(kommendeMåned);
-  const planlagtFakturerbareTimerKommendeMåned = plan
-    ? plan.valg.reduce((s, v) => s + v.timerPerDag * gjenståendeVirkedager, 0)
-    : 0;
+  const periode = kommendePeriode(asOfDate);
+  const fravær = fraværPerDag(g.føringer);
+  const dagerIPerioden = datoerIPeriode(periode.fra, periode.til);
+  const tilgjengeligeTimerPeriode = dagerIPerioden.reduce((s, d) => s + tilgjengeligeTimerPåDag(d, fravær), 0);
+  const arbeidsdagerIPerioden = dagerIPerioden.filter((d) => tilgjengeligeTimerPåDag(d, fravær) > 0).length;
 
-  const faktureringsgradYTD = beregnFaktureringsgrad({
-    fakturerbareTimerYTD,
-    tilgjengeligeTimerYTD,
-  });
+  const plan = planlagtIPeriode(g, periode.fra, periode.til);
 
+  const faktureringsgradYTD = beregnFaktureringsgrad({ fakturerbareTimerYTD, tilgjengeligeTimerYTD });
   const varsel = beregnVarsel({
-    mål: konsulent.mål,
-    tilgjengeligeTimerYTDInklKommendeMåned: tilgjengeligeTimerYTD + tilgjengeligeTimerKommendeMåned,
+    mål: g.mål,
+    tilgjengeligeTimerYTDInklKommendeMåned: tilgjengeligeTimerYTD + tilgjengeligeTimerPeriode,
     fakturerbareTimerYTD,
-    planlagtFakturerbareTimerKommendeMåned,
+    planlagtFakturerbareTimerKommendeMåned: plan.fakturerbart,
   });
 
-  const prosjektMap = hentProsjektMap();
-  const prosjektNavn = plan?.valg[0]
-    ? prosjektMap.get(plan.valg[0].prosjektId)?.navn
-    : undefined;
+  // Hintet foreslår mer tid på det fakturerbare prosjektet med mest planlagt tid.
+  const hovedprosjekt = [...plan.perProsjekt.entries()]
+    .filter(([id]) => g.prosjekter.get(id)?.fakturerbar)
+    .sort((a, b) => b[1] - a[1])[0];
 
   const hint = genererHint({
     etterslepTimer: varsel.etterslepTimer,
-    gjenståendeVirkedager,
-    prosjektNavn,
-    måned: måledNavn(kommendeMåned),
+    gjenståendeVirkedager: arbeidsdagerIPerioden,
+    prosjektNavn: hovedprosjekt ? g.prosjekter.get(hovedprosjekt[0])?.navn : undefined,
+    måned: periode.navn,
   });
 
   const severity: UtilizationSnapshot["severity"] = !varsel.varselUtløst
     ? "good"
-    : varsel.etterslepTimer / Math.max(1, tilgjengeligeTimerKommendeMåned) > 0.5
+    : varsel.etterslepTimer / Math.max(1, tilgjengeligeTimerPeriode) > 0.5
       ? "critical"
       : "warning";
 
@@ -111,8 +144,10 @@ export function beregnSnapshot(konsulentId: string): UtilizationSnapshot | undef
     tilgjengeligeTimerYTD,
     fakturerbareTimerYTD,
     faktureringsgradYTD,
-    mål: konsulent.mål,
-    kommendeMåned,
+    mål: g.mål,
+    forventetFakturerbareTimerYTD: g.mål * tilgjengeligeTimerYTD,
+    kommendePeriode: periode,
+    planlagtFakturerbareTimerKommendePeriode: plan.fakturerbart,
     varselUtløst: varsel.varselUtløst,
     etterslepTimer: varsel.etterslepTimer,
     hint,

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "m1",
+    "fraId": "leder-1",
+    "tilId": "k1",
+    "tekst": "Hei! Fint å se at du har planlagt november. Si fra hvis du trenger mer å gjøre i desember.",
+    "sendt": "2026-10-27T09:12:00",
+    "lest": true
+  },
+  {
+    "id": "m2",
+    "fraId": "leder-2",
+    "tilId": "k4",
+    "tekst": "Lagerstyringssystem trenger folk fra uke 46 — er det noe for deg?",
+    "sendt": "2026-10-28T14:03:00",
+    "lest": false
+  }
+]

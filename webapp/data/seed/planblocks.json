@@ -1,0 +1,2498 @@
+[
+  {
+    "id": "pb1",
+    "konsulentId": "k1",
+    "prosjektId": "p7",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 13
+  },
+  {
+    "id": "pb2",
+    "konsulentId": "k1",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 2
+  },
+  {
+    "id": "pb3",
+    "konsulentId": "k1",
+    "prosjektId": "p7",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 32
+  },
+  {
+    "id": "pb4",
+    "konsulentId": "k1",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 5.5
+  },
+  {
+    "id": "pb5",
+    "konsulentId": "k1",
+    "prosjektId": "p7",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 32
+  },
+  {
+    "id": "pb6",
+    "konsulentId": "k1",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 5.5
+  },
+  {
+    "id": "pb7",
+    "konsulentId": "k2",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 8
+  },
+  {
+    "id": "pb8",
+    "konsulentId": "k2",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 7
+  },
+  {
+    "id": "pb9",
+    "konsulentId": "k2",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 20
+  },
+  {
+    "id": "pb10",
+    "konsulentId": "k2",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 17.5
+  },
+  {
+    "id": "pb11",
+    "konsulentId": "k2",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 20
+  },
+  {
+    "id": "pb12",
+    "konsulentId": "k2",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 17.5
+  },
+  {
+    "id": "pb13",
+    "konsulentId": "k2",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 20
+  },
+  {
+    "id": "pb14",
+    "konsulentId": "k2",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 17.5
+  },
+  {
+    "id": "pb15",
+    "konsulentId": "k2",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 20
+  },
+  {
+    "id": "pb16",
+    "konsulentId": "k2",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 17.5
+  },
+  {
+    "id": "pb17",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 13
+  },
+  {
+    "id": "pb18",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 2
+  },
+  {
+    "id": "pb19",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 33
+  },
+  {
+    "id": "pb20",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 4.5
+  },
+  {
+    "id": "pb21",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 33
+  },
+  {
+    "id": "pb22",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 4.5
+  },
+  {
+    "id": "pb23",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 33
+  },
+  {
+    "id": "pb24",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 4.5
+  },
+  {
+    "id": "pb25",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 33
+  },
+  {
+    "id": "pb26",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 4.5
+  },
+  {
+    "id": "pb27",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 33
+  },
+  {
+    "id": "pb28",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 4.5
+  },
+  {
+    "id": "pb29",
+    "konsulentId": "k3",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 33
+  },
+  {
+    "id": "pb30",
+    "konsulentId": "k3",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 4.5
+  },
+  {
+    "id": "pb31",
+    "konsulentId": "k4",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 11
+  },
+  {
+    "id": "pb32",
+    "konsulentId": "k4",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 4
+  },
+  {
+    "id": "pb33",
+    "konsulentId": "k4",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 28
+  },
+  {
+    "id": "pb34",
+    "konsulentId": "k4",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 9.5
+  },
+  {
+    "id": "pb35",
+    "konsulentId": "k4",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 28
+  },
+  {
+    "id": "pb36",
+    "konsulentId": "k4",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 9.5
+  },
+  {
+    "id": "pb37",
+    "konsulentId": "k5",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 14
+  },
+  {
+    "id": "pb38",
+    "konsulentId": "k5",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 1
+  },
+  {
+    "id": "pb39",
+    "konsulentId": "k5",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 35.5
+  },
+  {
+    "id": "pb40",
+    "konsulentId": "k5",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 2
+  },
+  {
+    "id": "pb41",
+    "konsulentId": "k5",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 35.5
+  },
+  {
+    "id": "pb42",
+    "konsulentId": "k5",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 2
+  },
+  {
+    "id": "pb43",
+    "konsulentId": "k5",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 35.5
+  },
+  {
+    "id": "pb44",
+    "konsulentId": "k5",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 2
+  },
+  {
+    "id": "pb45",
+    "konsulentId": "k5",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 35.5
+  },
+  {
+    "id": "pb46",
+    "konsulentId": "k5",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 2
+  },
+  {
+    "id": "pb47",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 14.5
+  },
+  {
+    "id": "pb48",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 0.5
+  },
+  {
+    "id": "pb49",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 35.5
+  },
+  {
+    "id": "pb50",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 2
+  },
+  {
+    "id": "pb51",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 35.5
+  },
+  {
+    "id": "pb52",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 2
+  },
+  {
+    "id": "pb53",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 35.5
+  },
+  {
+    "id": "pb54",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 2
+  },
+  {
+    "id": "pb55",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 35.5
+  },
+  {
+    "id": "pb56",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 2
+  },
+  {
+    "id": "pb57",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 35.5
+  },
+  {
+    "id": "pb58",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 2
+  },
+  {
+    "id": "pb59",
+    "konsulentId": "k6",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 35.5
+  },
+  {
+    "id": "pb60",
+    "konsulentId": "k6",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 2
+  },
+  {
+    "id": "pb61",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 9.5
+  },
+  {
+    "id": "pb62",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 5.5
+  },
+  {
+    "id": "pb63",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 23.5
+  },
+  {
+    "id": "pb64",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 14
+  },
+  {
+    "id": "pb65",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 23.5
+  },
+  {
+    "id": "pb66",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 14
+  },
+  {
+    "id": "pb67",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 23.5
+  },
+  {
+    "id": "pb68",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 14
+  },
+  {
+    "id": "pb69",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 23.5
+  },
+  {
+    "id": "pb70",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 14
+  },
+  {
+    "id": "pb71",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 23.5
+  },
+  {
+    "id": "pb72",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 14
+  },
+  {
+    "id": "pb73",
+    "konsulentId": "k7",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 23.5
+  },
+  {
+    "id": "pb74",
+    "konsulentId": "k7",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 14
+  },
+  {
+    "id": "pb75",
+    "konsulentId": "k8",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 13.5
+  },
+  {
+    "id": "pb76",
+    "konsulentId": "k8",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 1.5
+  },
+  {
+    "id": "pb77",
+    "konsulentId": "k8",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 33.5
+  },
+  {
+    "id": "pb78",
+    "konsulentId": "k8",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 4
+  },
+  {
+    "id": "pb79",
+    "konsulentId": "k8",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 33.5
+  },
+  {
+    "id": "pb80",
+    "konsulentId": "k8",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 4
+  },
+  {
+    "id": "pb81",
+    "konsulentId": "k8",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 33.5
+  },
+  {
+    "id": "pb82",
+    "konsulentId": "k8",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 4
+  },
+  {
+    "id": "pb83",
+    "konsulentId": "k8",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 33.5
+  },
+  {
+    "id": "pb84",
+    "konsulentId": "k8",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 4
+  },
+  {
+    "id": "pb85",
+    "konsulentId": "k9",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10.5
+  },
+  {
+    "id": "pb86",
+    "konsulentId": "k9",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 4.5
+  },
+  {
+    "id": "pb87",
+    "konsulentId": "k9",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 26.5
+  },
+  {
+    "id": "pb88",
+    "konsulentId": "k9",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 11
+  },
+  {
+    "id": "pb89",
+    "konsulentId": "k9",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 26.5
+  },
+  {
+    "id": "pb90",
+    "konsulentId": "k9",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 11
+  },
+  {
+    "id": "pb91",
+    "konsulentId": "k9",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 26.5
+  },
+  {
+    "id": "pb92",
+    "konsulentId": "k9",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 11
+  },
+  {
+    "id": "pb93",
+    "konsulentId": "k9",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 26.5
+  },
+  {
+    "id": "pb94",
+    "konsulentId": "k9",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 11
+  },
+  {
+    "id": "pb95",
+    "konsulentId": "k10",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 8.5
+  },
+  {
+    "id": "pb96",
+    "konsulentId": "k10",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 6.5
+  },
+  {
+    "id": "pb97",
+    "konsulentId": "k10",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 21.5
+  },
+  {
+    "id": "pb98",
+    "konsulentId": "k10",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 16
+  },
+  {
+    "id": "pb99",
+    "konsulentId": "k10",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 21.5
+  },
+  {
+    "id": "pb100",
+    "konsulentId": "k10",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 16
+  },
+  {
+    "id": "pb101",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 7.5
+  },
+  {
+    "id": "pb102",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 7.5
+  },
+  {
+    "id": "pb103",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 19
+  },
+  {
+    "id": "pb104",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 18.5
+  },
+  {
+    "id": "pb105",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 19
+  },
+  {
+    "id": "pb106",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 18.5
+  },
+  {
+    "id": "pb107",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 19
+  },
+  {
+    "id": "pb108",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 18.5
+  },
+  {
+    "id": "pb109",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 19
+  },
+  {
+    "id": "pb110",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 18.5
+  },
+  {
+    "id": "pb111",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 19
+  },
+  {
+    "id": "pb112",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 18.5
+  },
+  {
+    "id": "pb113",
+    "konsulentId": "k11",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 19
+  },
+  {
+    "id": "pb114",
+    "konsulentId": "k11",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 18.5
+  },
+  {
+    "id": "pb115",
+    "konsulentId": "k12",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 14
+  },
+  {
+    "id": "pb116",
+    "konsulentId": "k12",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 1
+  },
+  {
+    "id": "pb117",
+    "konsulentId": "k12",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 35
+  },
+  {
+    "id": "pb118",
+    "konsulentId": "k12",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 2.5
+  },
+  {
+    "id": "pb119",
+    "konsulentId": "k12",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 35
+  },
+  {
+    "id": "pb120",
+    "konsulentId": "k12",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 2.5
+  },
+  {
+    "id": "pb121",
+    "konsulentId": "k12",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 35
+  },
+  {
+    "id": "pb122",
+    "konsulentId": "k12",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 2.5
+  },
+  {
+    "id": "pb123",
+    "konsulentId": "k12",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 35
+  },
+  {
+    "id": "pb124",
+    "konsulentId": "k12",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 2.5
+  },
+  {
+    "id": "pb125",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 14
+  },
+  {
+    "id": "pb126",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 1
+  },
+  {
+    "id": "pb127",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 35
+  },
+  {
+    "id": "pb128",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 2.5
+  },
+  {
+    "id": "pb129",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 35
+  },
+  {
+    "id": "pb130",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 2.5
+  },
+  {
+    "id": "pb131",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 35
+  },
+  {
+    "id": "pb132",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 2.5
+  },
+  {
+    "id": "pb133",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 35
+  },
+  {
+    "id": "pb134",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 2.5
+  },
+  {
+    "id": "pb135",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 35
+  },
+  {
+    "id": "pb136",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 2.5
+  },
+  {
+    "id": "pb137",
+    "konsulentId": "k13",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 35
+  },
+  {
+    "id": "pb138",
+    "konsulentId": "k13",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 2.5
+  },
+  {
+    "id": "pb139",
+    "konsulentId": "k14",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10.5
+  },
+  {
+    "id": "pb140",
+    "konsulentId": "k14",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 4.5
+  },
+  {
+    "id": "pb141",
+    "konsulentId": "k14",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 26.5
+  },
+  {
+    "id": "pb142",
+    "konsulentId": "k14",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 11
+  },
+  {
+    "id": "pb143",
+    "konsulentId": "k14",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 26.5
+  },
+  {
+    "id": "pb144",
+    "konsulentId": "k14",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 11
+  },
+  {
+    "id": "pb145",
+    "konsulentId": "k14",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 26.5
+  },
+  {
+    "id": "pb146",
+    "konsulentId": "k14",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 11
+  },
+  {
+    "id": "pb147",
+    "konsulentId": "k14",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 26.5
+  },
+  {
+    "id": "pb148",
+    "konsulentId": "k14",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 11
+  },
+  {
+    "id": "pb149",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 13
+  },
+  {
+    "id": "pb150",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 2
+  },
+  {
+    "id": "pb151",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 32.5
+  },
+  {
+    "id": "pb152",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 5
+  },
+  {
+    "id": "pb153",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 32.5
+  },
+  {
+    "id": "pb154",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 5
+  },
+  {
+    "id": "pb155",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 32.5
+  },
+  {
+    "id": "pb156",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 5
+  },
+  {
+    "id": "pb157",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 32.5
+  },
+  {
+    "id": "pb158",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 5
+  },
+  {
+    "id": "pb159",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 32.5
+  },
+  {
+    "id": "pb160",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 5
+  },
+  {
+    "id": "pb161",
+    "konsulentId": "k15",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 32.5
+  },
+  {
+    "id": "pb162",
+    "konsulentId": "k15",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 5
+  },
+  {
+    "id": "pb163",
+    "konsulentId": "k16",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 14.5
+  },
+  {
+    "id": "pb164",
+    "konsulentId": "k16",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 0.5
+  },
+  {
+    "id": "pb165",
+    "konsulentId": "k16",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 35.5
+  },
+  {
+    "id": "pb166",
+    "konsulentId": "k16",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 2
+  },
+  {
+    "id": "pb167",
+    "konsulentId": "k16",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 35.5
+  },
+  {
+    "id": "pb168",
+    "konsulentId": "k16",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 2
+  },
+  {
+    "id": "pb169",
+    "konsulentId": "k17",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 9
+  },
+  {
+    "id": "pb170",
+    "konsulentId": "k17",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 6
+  },
+  {
+    "id": "pb171",
+    "konsulentId": "k17",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 23
+  },
+  {
+    "id": "pb172",
+    "konsulentId": "k17",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 14.5
+  },
+  {
+    "id": "pb173",
+    "konsulentId": "k17",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 23
+  },
+  {
+    "id": "pb174",
+    "konsulentId": "k17",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 14.5
+  },
+  {
+    "id": "pb175",
+    "konsulentId": "k17",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 23
+  },
+  {
+    "id": "pb176",
+    "konsulentId": "k17",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 14.5
+  },
+  {
+    "id": "pb177",
+    "konsulentId": "k17",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 23
+  },
+  {
+    "id": "pb178",
+    "konsulentId": "k17",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 14.5
+  },
+  {
+    "id": "pb179",
+    "konsulentId": "k18",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10
+  },
+  {
+    "id": "pb180",
+    "konsulentId": "k18",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 5
+  },
+  {
+    "id": "pb181",
+    "konsulentId": "k18",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 24.5
+  },
+  {
+    "id": "pb182",
+    "konsulentId": "k18",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 13
+  },
+  {
+    "id": "pb183",
+    "konsulentId": "k18",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 24.5
+  },
+  {
+    "id": "pb184",
+    "konsulentId": "k18",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 13
+  },
+  {
+    "id": "pb185",
+    "konsulentId": "k18",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 24.5
+  },
+  {
+    "id": "pb186",
+    "konsulentId": "k18",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 13
+  },
+  {
+    "id": "pb187",
+    "konsulentId": "k18",
+    "prosjektId": "p1",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 24.5
+  },
+  {
+    "id": "pb188",
+    "konsulentId": "k18",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 13
+  },
+  {
+    "id": "pb189",
+    "konsulentId": "k19",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10
+  },
+  {
+    "id": "pb190",
+    "konsulentId": "k19",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 5
+  },
+  {
+    "id": "pb191",
+    "konsulentId": "k19",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 25
+  },
+  {
+    "id": "pb192",
+    "konsulentId": "k19",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 12.5
+  },
+  {
+    "id": "pb193",
+    "konsulentId": "k19",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 25
+  },
+  {
+    "id": "pb194",
+    "konsulentId": "k19",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 12.5
+  },
+  {
+    "id": "pb195",
+    "konsulentId": "k19",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 25
+  },
+  {
+    "id": "pb196",
+    "konsulentId": "k19",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 12.5
+  },
+  {
+    "id": "pb197",
+    "konsulentId": "k19",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 25
+  },
+  {
+    "id": "pb198",
+    "konsulentId": "k19",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 12.5
+  },
+  {
+    "id": "pb199",
+    "konsulentId": "k20",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10.5
+  },
+  {
+    "id": "pb200",
+    "konsulentId": "k20",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 4.5
+  },
+  {
+    "id": "pb201",
+    "konsulentId": "k20",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 25.5
+  },
+  {
+    "id": "pb202",
+    "konsulentId": "k20",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 12
+  },
+  {
+    "id": "pb203",
+    "konsulentId": "k20",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 25.5
+  },
+  {
+    "id": "pb204",
+    "konsulentId": "k20",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 12
+  },
+  {
+    "id": "pb205",
+    "konsulentId": "k20",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 25.5
+  },
+  {
+    "id": "pb206",
+    "konsulentId": "k20",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 12
+  },
+  {
+    "id": "pb207",
+    "konsulentId": "k20",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 25.5
+  },
+  {
+    "id": "pb208",
+    "konsulentId": "k20",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 12
+  },
+  {
+    "id": "pb209",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10
+  },
+  {
+    "id": "pb210",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 5
+  },
+  {
+    "id": "pb211",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 25
+  },
+  {
+    "id": "pb212",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 12.5
+  },
+  {
+    "id": "pb213",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 25
+  },
+  {
+    "id": "pb214",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 12.5
+  },
+  {
+    "id": "pb215",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 25
+  },
+  {
+    "id": "pb216",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 12.5
+  },
+  {
+    "id": "pb217",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 25
+  },
+  {
+    "id": "pb218",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 12.5
+  },
+  {
+    "id": "pb219",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 25
+  },
+  {
+    "id": "pb220",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 12.5
+  },
+  {
+    "id": "pb221",
+    "konsulentId": "k21",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 25
+  },
+  {
+    "id": "pb222",
+    "konsulentId": "k21",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 12.5
+  },
+  {
+    "id": "pb223",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10.5
+  },
+  {
+    "id": "pb224",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 4.5
+  },
+  {
+    "id": "pb225",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 26
+  },
+  {
+    "id": "pb226",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 11.5
+  },
+  {
+    "id": "pb227",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 26
+  },
+  {
+    "id": "pb228",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 11.5
+  },
+  {
+    "id": "pb229",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 26
+  },
+  {
+    "id": "pb230",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 11.5
+  },
+  {
+    "id": "pb231",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 26
+  },
+  {
+    "id": "pb232",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 11.5
+  },
+  {
+    "id": "pb233",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 26
+  },
+  {
+    "id": "pb234",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 11.5
+  },
+  {
+    "id": "pb235",
+    "konsulentId": "k22",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 26
+  },
+  {
+    "id": "pb236",
+    "konsulentId": "k22",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 11.5
+  },
+  {
+    "id": "pb237",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10.5
+  },
+  {
+    "id": "pb238",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 4.5
+  },
+  {
+    "id": "pb239",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 26.5
+  },
+  {
+    "id": "pb240",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 11
+  },
+  {
+    "id": "pb241",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 26.5
+  },
+  {
+    "id": "pb242",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 11
+  },
+  {
+    "id": "pb243",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 26.5
+  },
+  {
+    "id": "pb244",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 11
+  },
+  {
+    "id": "pb245",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 26.5
+  },
+  {
+    "id": "pb246",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 11
+  },
+  {
+    "id": "pb247",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 26.5
+  },
+  {
+    "id": "pb248",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 11
+  },
+  {
+    "id": "pb249",
+    "konsulentId": "k23",
+    "prosjektId": "p2",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 26.5
+  },
+  {
+    "id": "pb250",
+    "konsulentId": "k23",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 11
+  },
+  {
+    "id": "pb251",
+    "konsulentId": "k24",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10
+  },
+  {
+    "id": "pb252",
+    "konsulentId": "k24",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 5
+  },
+  {
+    "id": "pb253",
+    "konsulentId": "k24",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 25
+  },
+  {
+    "id": "pb254",
+    "konsulentId": "k24",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 12.5
+  },
+  {
+    "id": "pb255",
+    "konsulentId": "k24",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 25
+  },
+  {
+    "id": "pb256",
+    "konsulentId": "k24",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 12.5
+  },
+  {
+    "id": "pb257",
+    "konsulentId": "k25",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 12.5
+  },
+  {
+    "id": "pb258",
+    "konsulentId": "k25",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 2.5
+  },
+  {
+    "id": "pb259",
+    "konsulentId": "k25",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 31.5
+  },
+  {
+    "id": "pb260",
+    "konsulentId": "k25",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 6
+  },
+  {
+    "id": "pb261",
+    "konsulentId": "k25",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 31.5
+  },
+  {
+    "id": "pb262",
+    "konsulentId": "k25",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 6
+  },
+  {
+    "id": "pb263",
+    "konsulentId": "k26",
+    "prosjektId": "p7",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 8.5
+  },
+  {
+    "id": "pb264",
+    "konsulentId": "k26",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 6.5
+  },
+  {
+    "id": "pb265",
+    "konsulentId": "k26",
+    "prosjektId": "p7",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 21
+  },
+  {
+    "id": "pb266",
+    "konsulentId": "k26",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 16.5
+  },
+  {
+    "id": "pb267",
+    "konsulentId": "k26",
+    "prosjektId": "p7",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 21
+  },
+  {
+    "id": "pb268",
+    "konsulentId": "k26",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 16.5
+  },
+  {
+    "id": "pb269",
+    "konsulentId": "k27",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 11.5
+  },
+  {
+    "id": "pb270",
+    "konsulentId": "k27",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 3.5
+  },
+  {
+    "id": "pb271",
+    "konsulentId": "k27",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 29
+  },
+  {
+    "id": "pb272",
+    "konsulentId": "k27",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 8.5
+  },
+  {
+    "id": "pb273",
+    "konsulentId": "k27",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 29
+  },
+  {
+    "id": "pb274",
+    "konsulentId": "k27",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 8.5
+  },
+  {
+    "id": "pb275",
+    "konsulentId": "k27",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 29
+  },
+  {
+    "id": "pb276",
+    "konsulentId": "k27",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 8.5
+  },
+  {
+    "id": "pb277",
+    "konsulentId": "k27",
+    "prosjektId": "p5",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 29
+  },
+  {
+    "id": "pb278",
+    "konsulentId": "k27",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 8.5
+  },
+  {
+    "id": "pb279",
+    "konsulentId": "k28",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 10
+  },
+  {
+    "id": "pb280",
+    "konsulentId": "k28",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 5
+  },
+  {
+    "id": "pb281",
+    "konsulentId": "k28",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 25.5
+  },
+  {
+    "id": "pb282",
+    "konsulentId": "k28",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 12
+  },
+  {
+    "id": "pb283",
+    "konsulentId": "k28",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 25.5
+  },
+  {
+    "id": "pb284",
+    "konsulentId": "k28",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 12
+  },
+  {
+    "id": "pb285",
+    "konsulentId": "k28",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 25.5
+  },
+  {
+    "id": "pb286",
+    "konsulentId": "k28",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 12
+  },
+  {
+    "id": "pb287",
+    "konsulentId": "k28",
+    "prosjektId": "p4",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 25.5
+  },
+  {
+    "id": "pb288",
+    "konsulentId": "k28",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 12
+  },
+  {
+    "id": "pb289",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 8.5
+  },
+  {
+    "id": "pb290",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 6.5
+  },
+  {
+    "id": "pb291",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 21
+  },
+  {
+    "id": "pb292",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 16.5
+  },
+  {
+    "id": "pb293",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 21
+  },
+  {
+    "id": "pb294",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 16.5
+  },
+  {
+    "id": "pb295",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 21
+  },
+  {
+    "id": "pb296",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 16.5
+  },
+  {
+    "id": "pb297",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 21
+  },
+  {
+    "id": "pb298",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 16.5
+  },
+  {
+    "id": "pb299",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 21
+  },
+  {
+    "id": "pb300",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-30",
+    "timer": 16.5
+  },
+  {
+    "id": "pb301",
+    "konsulentId": "k29",
+    "prosjektId": "p3",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 21
+  },
+  {
+    "id": "pb302",
+    "konsulentId": "k29",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-12-07",
+    "timer": 16.5
+  },
+  {
+    "id": "pb303",
+    "konsulentId": "k30",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 11.5
+  },
+  {
+    "id": "pb304",
+    "konsulentId": "k30",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-10-26",
+    "timer": 3.5
+  },
+  {
+    "id": "pb305",
+    "konsulentId": "k30",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 29.5
+  },
+  {
+    "id": "pb306",
+    "konsulentId": "k30",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-02",
+    "timer": 8
+  },
+  {
+    "id": "pb307",
+    "konsulentId": "k30",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 29.5
+  },
+  {
+    "id": "pb308",
+    "konsulentId": "k30",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-09",
+    "timer": 8
+  },
+  {
+    "id": "pb309",
+    "konsulentId": "k30",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 29.5
+  },
+  {
+    "id": "pb310",
+    "konsulentId": "k30",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-16",
+    "timer": 8
+  },
+  {
+    "id": "pb311",
+    "konsulentId": "k30",
+    "prosjektId": "p6",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 29.5
+  },
+  {
+    "id": "pb312",
+    "konsulentId": "k30",
+    "prosjektId": "p8",
+    "omfang": "uke",
+    "dato": "2026-11-23",
+    "timer": 8
+  }
+]

@@ -8,11 +8,25 @@ function lagDato(year: number, monthIndex0: number, day: number): Date {
   return new Date(year, monthIndex0, day);
 }
 
-function tilISODato(d: Date): string {
+/** Lokal dato som YYYY-MM-DD. Bruk denne, ikke toISOString(), som gir UTC-datoen. */
+export function tilISODato(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+/** true for en ekte kalenderdato på formen YYYY-MM-DD (avviser f.eks. 2026-02-31). */
+export function erGyldigISODato(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const [year, month, day] = iso.split("-").map(Number);
+  return tilISODato(lagDato(year, month - 1, day)) === iso;
+}
+
+/** ISO-dato flyttet `dager` dager fram (eller tilbake ved negativt tall). */
+export function leggTilDagerISO(iso: string, dager: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return tilISODato(lagDato(year, month - 1, day + dager));
 }
 
 /**

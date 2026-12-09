@@ -1,4 +1,5 @@
 {
   "asOfDate": "2026-10-29",
+  "skjemaVersjon": 2,
   "generertMed": "scripts/generate-seed.mts"
 }

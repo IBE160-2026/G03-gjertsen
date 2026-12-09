@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+    // store.ts leser datafiler fra en katalog som kan overstyres med
+    // DATA_SEED_DIR / DATA_RUNTIME_DIR (brukes av testene). Turbopack kan da
+    // ikke vite hvilke filer som leses og advarer om "tracing of the whole
+    // project" — det har bare betydning for standalone-deploy, ikke for
+    // denne lokale appen.
+    ignoreIssue: [{ path: "**/src/lib/store.ts", title: /Dynamic filesystem access/ }],
   },
 };
 

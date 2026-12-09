@@ -1,6 +1,17 @@
 [
   {
     "id": "leder-1",
-    "navn": "Line Haugen"
+    "navn": "Line Haugen",
+    "rolle": "daglig-leder"
+  },
+  {
+    "id": "leder-2",
+    "navn": "Ola Berg",
+    "rolle": "porteføljeleder"
+  },
+  {
+    "id": "leder-3",
+    "navn": "Kari Lunde",
+    "rolle": "porteføljeleder"
   }
 ]

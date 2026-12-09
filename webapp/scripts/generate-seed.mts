@@ -1,10 +1,10 @@
-// Genererer simulert/seed-data for 30 konsulenter + 1 leder, formet som
+// Genererer simulert/seed-data for 30 konsulenter, 2 porteføljeledere og 1 daglig leder, formet som
 // Tripletex-modellen (timesheets, projects, employees) — se brief.md, Scope.
 // Deterministisk (seedet RNG), så output er reproduserbart. Kjør med:
 //   npm run seed
 // Output skrives til data/seed/*.json (versjonskontrollert, kun fiktive data).
 
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
@@ -17,7 +17,9 @@ import type {
   Leader,
   Project,
   TimeEntry,
-  PlannedWork,
+  PlanBlokk,
+  Portfolio,
+  Melding,
 } from "../src/lib/types.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -65,19 +67,28 @@ const ETTERNAVN = [
 
 // --- Prosjekter (kunder) ---
 const PROSJEKTER: Project[] = [
-  { id: "p1", navn: "Kjernebank-modernisering", kunde: "Nordvest Bank", fakturerbar: true },
-  { id: "p2", navn: "Netthandel-plattform", kunde: "Molde Handel AS", fakturerbar: true },
-  { id: "p3", navn: "Lagerstyringssystem", kunde: "Romsdal Logistikk", fakturerbar: true },
-  { id: "p4", navn: "Pasientportal", kunde: "Helse Nordvest", fakturerbar: true },
-  { id: "p5", navn: "Fiskeri-dataplattform", kunde: "Havbruk Vest", fakturerbar: true },
-  { id: "p6", navn: "Reiseplanlegger", kunde: "Fjord Reiser", fakturerbar: true },
-  { id: "p7", navn: "HR-system", kunde: "Kommune Nord", fakturerbar: true },
-  { id: "p8", navn: "Internt verktøy / administrasjon", kunde: "—", fakturerbar: false },
+  { id: "p1", navn: "Kjernebank-modernisering", kunde: "Nordvest Bank", fakturerbar: true, portefoljeId: "pf-1" },
+  { id: "p2", navn: "Netthandel-plattform", kunde: "Molde Handel AS", fakturerbar: true, portefoljeId: "pf-1" },
+  { id: "p3", navn: "Lagerstyringssystem", kunde: "Romsdal Logistikk", fakturerbar: true, portefoljeId: "pf-1" },
+  { id: "p4", navn: "Pasientportal", kunde: "Helse Nordvest", fakturerbar: true, portefoljeId: "pf-2" },
+  { id: "p5", navn: "Fiskeri-dataplattform", kunde: "Havbruk Vest", fakturerbar: true, portefoljeId: "pf-2" },
+  { id: "p6", navn: "Reiseplanlegger", kunde: "Fjord Reiser", fakturerbar: true, portefoljeId: "pf-1" },
+  { id: "p7", navn: "HR-system", kunde: "Kommune Nord", fakturerbar: true, portefoljeId: "pf-2" },
+  { id: "p8", navn: "Internt verktøy / administrasjon", kunde: "—", fakturerbar: false, portefoljeId: null },
 ];
 const FAKTURERBARE_PROSJEKTER = PROSJEKTER.filter((p) => p.fakturerbar);
 
 // --- Leder ---
-const LEDER: Leader = { id: "leder-1", navn: "Line Haugen" };
+// --- Ledere og porteføljer (PRD FR-20: daglig leder -> porteføljeledere -> konsulenter) ---
+const LEDERE: Leader[] = [
+  { id: "leder-1", navn: "Line Haugen", rolle: "daglig-leder" },
+  { id: "leder-2", navn: "Ola Berg", rolle: "porteføljeleder" },
+  { id: "leder-3", navn: "Kari Lunde", rolle: "porteføljeleder" },
+];
+const PORTEFØLJER: Portfolio[] = [
+  { id: "pf-1", navn: "Bank og handel", lederId: "leder-2" },
+  { id: "pf-2", navn: "Helse og offentlig", lederId: "leder-3" },
+];
 
 // --- Dato-hjelpere (lokale, for å unngå å dra med UI-kode hit) ---
 function tilISO(d: Date): string {
@@ -131,7 +142,7 @@ for (let i = 1; i <= ANTALL_KONSULENTER; i++) {
   // De fleste har 80 % mål, noen få har et individuelt justert mål —
   // viser override-muligheten fra brief.md.
   const mål = i % 11 === 0 ? 0.7 : i % 7 === 0 ? 0.85 : 0.8;
-  const consultant: Consultant = { id, navn: unikNavn(), mål, lederId: LEDER.id };
+  const consultant: Consultant = { id, navn: unikNavn(), mål };
 
   // Spredning i fakturerbar andel gir et realistisk mangfold: noen klart
   // over mål, noen klart under — nyttig for å demonstrere varselregelen.
@@ -237,33 +248,74 @@ for (const profil of konsulenter) {
   }
 }
 
-// --- Deklarert plan for november 2026 (valgknapp-flyten) ---
-const plans: PlannedWork[] = konsulenter.map(({ consultant, fakturerbarAndel, hovedprosjekt, biprosjekt }) => {
-  // Planen varierer rundt konsulentens historiske andel, med litt støy —
-  // slik at noen planlegger nok til å ta igjen etterslep, andre ikke.
-  const planAndel = Math.min(0.95, Math.max(0.2, fakturerbarAndel + (rng() - 0.5) * 0.3));
-  const timerPerDagHoved = Math.round(STANDARD_ARBEIDSDAG_TIMER * planAndel * 2) / 2;
-  const valg = [{ prosjektId: hovedprosjekt.id, timerPerDag: timerPerDagHoved }];
-  if (biprosjekt && rng() < 0.4) {
-    valg.push({ prosjektId: biprosjekt.id, timerPerDag: 0.5 });
+// --- Planblokker (PRD FR-4) fra i dag og ut desember ---
+// Ukeblokker: hovedprosjektet med konsulentens planlagte andel, resten
+// internt. Ulik planleggingshorisont gir et realistisk bilde: de fleste har
+// planlagt november, noen også starten av desember, og noen har tomme uker
+// (rødt i planleggeren og kapasitetsrutenettet).
+const INTERNT_PROSJEKT = PROSJEKTER.find((p) => !p.fakturerbar)!;
+function arbeidstimerIUke(mandag: Date, fraISO: string): number {
+  let timer = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(mandag);
+    d.setDate(d.getDate() + i);
+    const iso = tilISO(d);
+    if (iso >= fraISO && !HELLIGDAGER_2026.has(iso)) timer += STANDARD_ARBEIDSDAG_TIMER;
   }
-  return { konsulentId: consultant.id, måned: "2026-11", valg };
-});
+  return timer;
+}
+const asOf = new Date(AS_OF_DATE + "T00:00:00");
+const førsteMandag = new Date(asOf);
+førsteMandag.setDate(asOf.getDate() - ((asOf.getDay() + 6) % 7));
+const SISTE_PLANLAGTE_MANDAG = { kort: "2026-11-09", normal: "2026-11-23", lang: "2026-12-07" } as const;
+
+let blokkId = 1;
+const planblokker: PlanBlokk[] = [];
+for (const { consultant, fakturerbarAndel, hovedprosjekt } of konsulenter) {
+  const planAndel = Math.min(0.95, Math.max(0.2, fakturerbarAndel + (rng() - 0.5) * 0.3));
+  const r = rng();
+  const horisont = r < 0.25 ? "kort" : r < 0.7 ? "normal" : "lang";
+  for (let m = new Date(førsteMandag); tilISO(m) <= SISTE_PLANLAGTE_MANDAG[horisont]; m.setDate(m.getDate() + 7)) {
+    const tilgjengelig = arbeidstimerIUke(m, AS_OF_DATE);
+    if (tilgjengelig === 0) continue;
+    const hoved = Math.min(tilgjengelig, Math.round(tilgjengelig * planAndel * 2) / 2);
+    const mandag = tilISO(m);
+    planblokker.push({ id: `pb${blokkId++}`, konsulentId: consultant.id, prosjektId: hovedprosjekt.id, omfang: "uke", dato: mandag, timer: hoved });
+    if (tilgjengelig - hoved > 0) {
+      planblokker.push({ id: `pb${blokkId++}`, konsulentId: consultant.id, prosjektId: INTERNT_PROSJEKT.id, omfang: "uke", dato: mandag, timer: tilgjengelig - hoved });
+    }
+  }
+}
+
+// --- Ledige prosjekter (PRD FR-16) og et par meldinger (FR-19) ---
+const ÅPNE: Record<string, NonNullable<Project["åpen"]>> = {
+  p3: { timerPerUke: 15, notat: "Trenger en backend-utvikler til integrasjonen mot lagerrobotene.", åpnet: "2026-10-26" },
+  p4: { timerPerUke: 22.5, notat: "Ny modul for timebestilling — oppstart i november.", åpnet: "2026-10-27" },
+};
+for (const p of PROSJEKTER) if (ÅPNE[p.id]) p.åpen = ÅPNE[p.id];
+
+const iBank = konsulenter.find((k) => k.hovedprosjekt.portefoljeId === "pf-1")!.consultant;
+const meldinger: Melding[] = [
+  { id: "m1", fraId: "leder-1", tilId: "k1", tekst: "Hei! Fint å se at du har planlagt november. Si fra hvis du trenger mer å gjøre i desember.", sendt: "2026-10-27T09:12:00", lest: true },
+  { id: "m2", fraId: "leder-2", tilId: iBank.id, tekst: "Lagerstyringssystem trenger folk fra uke 46 — er det noe for deg?", sendt: "2026-10-28T14:03:00", lest: false },
+];
 
 // --- Skriv ut ---
+// Øk SKJEMA_VERSJON når filformatet endres: appen erstatter da en gammel
+// runtime-kopi automatisk (se store.ts).
+const SKJEMA_VERSJON = 2;
 mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(join(OUT_DIR, "projects.json"), JSON.stringify(PROSJEKTER, null, 2));
-writeFileSync(join(OUT_DIR, "leaders.json"), JSON.stringify([LEDER], null, 2));
-writeFileSync(
-  join(OUT_DIR, "consultants.json"),
-  JSON.stringify(konsulenter.map((k) => k.consultant), null, 2),
-);
-writeFileSync(join(OUT_DIR, "timesheets.json"), JSON.stringify(timeEntries, null, 2));
-writeFileSync(join(OUT_DIR, "plans.json"), JSON.stringify(plans, null, 2));
-writeFileSync(
-  join(OUT_DIR, "meta.json"),
-  JSON.stringify({ asOfDate: AS_OF_DATE, generertMed: "scripts/generate-seed.mts" }, null, 2),
-);
+rmSync(join(OUT_DIR, "plans.json"), { force: true });
+const skriv = (fil: string, data: unknown) => writeFileSync(join(OUT_DIR, fil), JSON.stringify(data, null, 2));
+skriv("projects.json", PROSJEKTER);
+skriv("leaders.json", LEDERE);
+skriv("portfolios.json", PORTEFØLJER);
+skriv("consultants.json", konsulenter.map((k) => k.consultant));
+skriv("timesheets.json", timeEntries);
+skriv("planblocks.json", planblokker);
+skriv("messages.json", meldinger);
+skriv("joinrequests.json", []);
+skriv("meta.json", { asOfDate: AS_OF_DATE, skjemaVersjon: SKJEMA_VERSJON, generertMed: "scripts/generate-seed.mts" });
 
-console.log(`Generert ${konsulenter.length} konsulenter, ${timeEntries.length} timeføringer, ${plans.length} planer.`);
+console.log(`Generert ${konsulenter.length} konsulenter, ${timeEntries.length} timeføringer, ${planblokker.length} planblokker.`);
 console.log(`Skrevet til ${OUT_DIR}`);

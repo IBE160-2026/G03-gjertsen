@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# Malen for nøkler skal versjonskontrolleres — den inneholder ingen hemmeligheter.
+!.env.example
 
 # vercel
 .vercel
@@ -39,6 +41,10 @@ yarn-error.log*
 # runtime-kopi av seed-data (se src/lib/store.ts) — mutable, ikke versjonskontrollert.
 # data/seed/ er derimot versjonskontrollert simulert testdata og skal IKKE ignoreres.
 /data/runtime/
+/data/runtime-backup-*/
+/data/e2e-runtime/
+/test-results/
+/playwright-report/
 
 # typescript
 *.tsbuildinfo

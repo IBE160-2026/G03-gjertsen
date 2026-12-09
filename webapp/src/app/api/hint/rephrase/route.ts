@@ -17,6 +17,6 @@ export async function POST(req: Request) {
   return NextResponse.json({
     tekst: omformulert,
     endret: omformulert !== tekst,
-    kilde: process.env.ANTHROPIC_API_KEY ? "llm" : "mal",
+    kilde: omformulert !== tekst ? "llm" : "mal",
   });
 }
