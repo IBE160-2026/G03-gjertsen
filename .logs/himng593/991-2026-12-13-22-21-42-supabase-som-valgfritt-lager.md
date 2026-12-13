@@ -77,6 +77,7 @@ Publisere appen på Render og kontrollere den offentlige adressen.
 - En test-timeføring ble lagret via den offentlige adressen, gjenfunnet i Supabase og slettet igjen. Antallet timeføringer er uendret (13 897).
 - Databasepassordet er byttet, og `webapp/.env.local` er oppdatert. Det nye passordet er også delt i chatten.
 - Løste det åpne punktet om deploy til Render.
+- Etterpå: `DATA_BACKEND=supabase` er fjernet fra `webapp/.env.local`, så den lokale appen bruker JSON-filene og ikke deler database med den offentlige. `SUPABASE_DB_URL` er beholdt for `npm run db:seed`.
 
 ### Åpne punkter
 - Bytt databasepassordet til et som ikke er delt i chat, og oppdater det i Render og `webapp/.env.local`.
