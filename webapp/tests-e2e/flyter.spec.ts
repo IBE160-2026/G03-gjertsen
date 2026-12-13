@@ -132,6 +132,16 @@ test("tilgang: en konsulent kommer ikke inn på ledersider eller andres sider", 
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("@mobil logoen går til forsiden, for både leder og konsulent", async ({ page }) => {
+  for (const [bruker, sti] of [["leder-1", "/leder/leder-1"], ["k1", "/konsulent/k1/planlegg"]]) {
+    await loggInn(page, bruker);
+    await page.goto(sti);
+    await page.getByRole("link", { name: "Fakturering, til forsiden" }).click();
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page.getByRole("heading", { name: "Velg en testbruker" })).toBeVisible();
+  }
+});
+
 test("@mobil oversikt og planlegger fungerer på mobilbredde uten sidelengs scrolling", async ({ page }) => {
   await loggInn(page, "k1");
   for (const sti of ["/konsulent/k1", "/konsulent/k1/planlegg", "/konsulent/k1/dag"]) {

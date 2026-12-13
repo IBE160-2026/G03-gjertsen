@@ -42,14 +42,15 @@ export function faner(bruker: Bruker): Fane[] {
   ];
 }
 
-function Merke() {
+/** Logoen, med lenke til forsiden. Brukeren forblir innlogget. */
+function Merke({ className = "" }: { className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 font-semibold tracking-tight">
+    <Link href="/" aria-label="Fakturering, til forsiden" className={`inline-flex items-center gap-2 font-semibold tracking-tight ${className}`}>
       <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
         <Ikon navn="logo" className="h-5 w-5" />
       </span>
       Fakturering
-    </span>
+    </Link>
   );
 }
 
@@ -71,9 +72,7 @@ export function AppShell({
     <div className="min-h-full lg:pl-64">
       {/* Sidemeny (PC) */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-surface-border bg-surface-card px-4 py-5 lg:flex">
-        <Link href={menyer[0].href} className="px-2">
-          <Merke />
-        </Link>
+        <Merke className="self-start px-2" />
         <nav aria-label="Hovedmeny" className="mt-8 flex flex-1 flex-col gap-1">
           {menyer.map((f) => {
             const erAktiv = f.href === aktiv;
