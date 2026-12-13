@@ -158,7 +158,7 @@ Start `npm run dev` på nytt etter endringer. Appen bruker **ingen** `NEXT_PUBLI
 
 | Variabel | Type | Hvor | Merknad |
 | --- | --- | --- | --- |
-| `TRIPLETEX_CONSUMER_TOKEN` | 🔴 ⚪ | registrering som API-konsument (testmiljø) | Begge tokens kreves |
+| `TRIPLETEX_CONSUMER_TOKEN` | 🔴 ⚪ | registrering som API-konsument (testmiljø) | Begge tokens kreves. Verifisert live mot testmiljøet |
 | `TRIPLETEX_EMPLOYEE_TOKEN` | 🔴 ⚪ | Tripletex → Innstillinger → API-tilgang (rett til timeføring) | |
 | `TRIPLETEX_KONSULENT_ID` | 🟡 | f.eks. `k1` | Timer skrives bare for denne |
 | `TRIPLETEX_BASE_URL` | 🟡 ⚪ | – | Standard `https://api-test.tripletex.tech/v2` |
@@ -180,7 +180,7 @@ Start `npm run dev` på nytt etter endringer. Appen bruker **ingen** `NEXT_PUBLI
 | 2 | **GitHub** | repo | ja |
 | 3 | **Anthropic Console** | omformulering av hint | valgfritt |
 | 4 | **Clockify** (gratis) | hente timer | valgfritt |
-| 5 | **Tripletex testkonto** | hente og skrive timer | valgfritt (ikke verifisert live ennå) |
+| 5 | **Tripletex testkonto** | hente og skrive timer. Prosjektene må finnes i Tripletex med samme navn som i appen | valgfritt |
 
 Minimum for en fungerende demo: **ingen** nøkler. `npm install && npm run dev`.
 
@@ -199,4 +199,4 @@ Minimum for en fungerende demo: **ingen** nøkler. `npm install && npm run dev`.
      fra flere brukere håndteres ikke av JSON-filene.
    - Én koblet konsulent per nøkkel må erstattes av OAuth eller nøkkel per bruker for Clockify og Tripletex.
    - Velg hosting (f.eks. en Node-plattform eller container) og legg hemmeligheter i plattformens secret store.
-   - Verifiser Tripletex mot en ekte testkonto (åpent punkt i `issues.md`).
+   - Synkroniser prosjektlista mot Tripletex (i dag må et prosjekt finnes med samme navn der før timer kan skrives til det).

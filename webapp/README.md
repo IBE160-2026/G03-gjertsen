@@ -79,8 +79,11 @@ En nøkkel tilhører én person, derfor kobles hver integrasjon til én konsulen
   begrunnelse, og kan sendes på nytt. Tripletex tillater én føring per
   prosjekt per dag, derfor kan samme prosjekt bare ligge én gang i dagsrammen.
 - **Status:** Clockify er verifisert mot en ekte konto. Tripletex er testet mot
-  innspilte svar i Tripletex sitt format (`tests/tripletex.test.ts`), men ikke
-  mot en ekte Tripletex-konto.
+  innspilte svar (`tests/tripletex.test.ts`) og verifisert live mot Tripletex
+  sitt testmiljø 13.12.2026: lagring av en dag (fakturerbart + internt), endring
+  og sletting speiles til Tripletex, og henting tar inn føringer ført direkte i
+  Tripletex uten duplikater. Prosjektet må finnes i Tripletex med samme navn som
+  i appen (testkontoen har «HR-system»).
 
 ## Teste og bygge
 
