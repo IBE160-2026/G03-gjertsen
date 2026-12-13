@@ -6,7 +6,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { timer as t, tall } from "./format";
 import { tallITekst } from "./llm";
-import { type PlanLinje, type SamtaleGrunnlag, type Samtalesvar } from "./samtale";
+import { type ForrigePlan, type PlanLinje, type SamtaleGrunnlag, type Samtalesvar } from "./samtale";
 
 // Minste og billigste modell — samme som omformuleringen av hintet (llm.ts).
 const MODELL = "claude-haiku-5-5";
@@ -17,13 +17,13 @@ export interface Samtalemelding {
   rolle: "bruker" | "assistent";
   tekst: string;
   /** Planforslaget som hørte til et tidligere svar, så det kan justeres. */
-  plan?: PlanLinje[];
+  plan?: ForrigePlan;
 }
 
 const INSTRUKS = `Du er en hjelpsom planleggingsassistent i et norsk dashbord for konsulenter. Du snakker med konsulenten om hintet de har fått, og hjelper dem å strukturere uka.
 
 Slik svarer du:
-- Skriv kort, vennlig og konkret norsk, høyst fire setninger, uten markdown og uten lister. Planen vises for seg selv i appen, så ikke gjenta den dag for dag.
+- Skriv kort, vennlig og konkret norsk, høyst fire setninger, uten markdown og uten lister. Planen vises for seg selv i appen, så ikke gjenta den dag for dag, og ikke oppgi hvor mange timer den er på til sammen.
 - Bruk bare tall som står i dataene. Finn ikke på timer, prosenter, prosjekter eller frister.
 - Hvis dataene sier at årsmålet ikke kan nås i år, si det ærlig, også når hintet antyder noe annet.
 - Målet gjelder ett kalenderår og starter på nytt 1. januar. Etterslep tas ikke med til neste år, så foreslå aldri å ta det igjen da.
@@ -33,10 +33,12 @@ Slik svarer du:
 
 Slik foreslår du en plan:
 - Fyll "plan" når konsulenten vil ha hjelp til å strukturere eller endre uka. Ellers skal den være tom.
-- Bruk bare dager med ledige timer, og prosjekt-id-er fra listen. Summen per dag kan ikke være større enn ledige timer den dagen. Bruk hele halvtimer.
+- Bruk bare dager og prosjekt-id-er fra dataene, og hele halvtimer.
+- Skal du bare fylle ledig tid, setter du "erstatterUke" til 0. Da kan summen per dag ikke være større enn ledige timer den dagen.
+- Skal du endre arbeid som alt er planlagt, setter du "erstatterUke" til ukenummeret. Da er "plan" hele den nye planen for uka, så ta også med det som skal bli stående. Summen per dag kan ikke være større enn arbeidstiden den dagen. En tom plan tømmer uka.
+- Konsulenten kan be om færre timer enn det er plass til. Da lar du resten stå ledig.
 - Planlegg én uke om gangen, og begynn med den første uka som har ledig tid, hvis konsulenten ikke ber om noe annet.
 - Du kan bare planlegge dagene som står i dataene. Ber konsulenten om senere datoer, vis til planleggeren.
-- Du kan bare fylle ledig tid. Arbeid som alt er planlagt, endrer konsulenten selv i planleggeren.
 - Prioriter fakturerbare prosjekter når konsulenten ligger under målet, og samle gjerne ett prosjekt per dag.
 - Når konsulenten ber om en endring, send hele den nye planen, ikke bare endringen.
 - Ingenting lagres før konsulenten godkjenner. Skriv «jeg foreslår», aldri «jeg har lagt inn» eller «lagret».
@@ -46,9 +48,10 @@ Slik foreslår du en plan:
 const SKJEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["svar", "plan", "oppfolging"],
+  required: ["svar", "erstatterUke", "plan", "oppfolging"],
   properties: {
     svar: { type: "string" },
+    erstatterUke: { type: "integer" },
     plan: {
       type: "array",
       items: {
@@ -66,7 +69,7 @@ const SKJEMA = {
 export function grunnlagSomTekst(s: SamtaleGrunnlag): string {
   const dager = s.dager.map((d) => {
     const plan = d.planlagt.length ? d.planlagt.map((p) => `${p.navn} ${t(p.timer)} t`).join(", ") : "ingenting";
-    return `- ${d.dato} (${d.ukedag}, uke ${d.ukenr}): ledig ${t(d.ledig)} t, planlagt: ${plan}`;
+    return `- ${d.dato} (${d.ukedag}, uke ${d.ukenr}): arbeidstid ${t(d.tilgjengelig)} t, ledig ${t(d.ledig)} t, planlagt: ${plan}`;
   });
   const mål =
     s.manglerIÅr <= 0
@@ -86,8 +89,9 @@ export function grunnlagSomTekst(s: SamtaleGrunnlag): string {
   ].join("\n");
 }
 
-function planSomTekst(plan: PlanLinje[]): string {
-  return plan.map((l) => `${l.dato} ${l.prosjektId} ${t(l.timer)} t`).join("; ");
+function planSomTekst(p: ForrigePlan): string {
+  const linjer = p.linjer.map((l) => `${l.dato} ${l.prosjektId} ${t(l.timer)} t`).join("; ");
+  return `[Planen jeg foreslo: ${linjer}. ${p.lagret ? "Konsulenten godkjente den, så den ligger i dataene." : "Den er ikke godkjent, så den ligger ikke i dataene."}]`;
 }
 
 /**
@@ -127,18 +131,19 @@ export async function spørSpråkmodell(
       system: `${INSTRUKS}\n\n<data>\n${data}\n</data>`,
       messages: meldinger.map((m) => ({
         role: m.rolle === "bruker" ? ("user" as const) : ("assistant" as const),
-        content: m.plan?.length ? `${m.tekst}\n[Planen jeg foreslo: ${planSomTekst(m.plan)}]` : m.tekst,
+        content: m.plan?.linjer.length ? `${m.tekst}\n${planSomTekst(m.plan)}` : m.tekst,
       })),
     });
     if (res.stop_reason !== "end_turn") return undefined;
     const tekst = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-    const r = JSON.parse(tekst) as { svar?: unknown; plan?: unknown; oppfolging?: unknown };
+    const r = JSON.parse(tekst) as { svar?: unknown; erstatterUke?: unknown; plan?: unknown; oppfolging?: unknown };
     if (typeof r.svar !== "string" || !r.svar.trim()) return undefined;
     const plan = Array.isArray(r.plan) ? (r.plan as PlanLinje[]) : [];
     const oppfølging = Array.isArray(r.oppfolging) ? r.oppfolging : [];
     return {
       svar: r.svar.trim(),
       plan,
+      erstatterUke: typeof r.erstatterUke === "number" && r.erstatterUke > 0 ? r.erstatterUke : undefined,
       oppfølging: oppfølging.filter((o): o is string => typeof o === "string" && o.length > 0 && o.length <= 90).slice(0, 3),
       ukjenteTall: harUkjenteTall(r.svar, plan, [data, ...meldinger.map((m) => m.tekst)]),
     };

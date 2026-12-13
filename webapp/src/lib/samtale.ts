@@ -9,6 +9,7 @@ import {
   fordelPlanblokker,
   fraværPerDag,
   førstePlanuke,
+  mandagIUke,
   projisertFaktureringsgrad,
   tilgjengeligeTimerPåDag,
   ukenummer,
@@ -16,7 +17,7 @@ import {
   type KapasitetGrunnlag,
   type Årsstatus,
 } from "./kapasitet";
-import type { Project, UtilizationSnapshot } from "./types";
+import type { PlanBlokk, Project, UtilizationSnapshot } from "./types";
 
 /** Samtalen kan planlegge i de fire ukene oversikten viser. */
 const ANTALL_UKER = 4;
@@ -33,7 +34,7 @@ export interface SamtaleDag {
   ukenr: number;
   ukedag: string;
   tilgjengelig: number;
-  planlagt: { navn: string; timer: number }[];
+  planlagt: { prosjektId: string; navn: string; timer: number }[];
   /** Timer uten plan, rundet ned til nærmeste halvtime. */
   ledig: number;
 }
@@ -79,7 +80,7 @@ export function lagSamtaleGrunnlag(
         ukenr: ukenummer(dato),
         ukedag: UKEDAGER[(new Date(`${dato}T00:00:00`).getDay() + 6) % 7],
         tilgjengelig,
-        planlagt: blokker.map((p) => ({ navn: g.prosjekter.get(p.prosjektId)?.navn ?? p.prosjektId, timer: rund(p.timer) })),
+        planlagt: blokker.map((p) => ({ prosjektId: p.prosjektId, navn: g.prosjekter.get(p.prosjektId)?.navn ?? p.prosjektId, timer: rund(p.timer) })),
         ledig: halvtimerNed(tilgjengelig - opptatt),
       },
     ];
@@ -131,10 +132,15 @@ export function foreslåUkeplan(s: SamtaleGrunnlag, ønsketUke?: number): PlanLi
  * Kontrollerer et planforslag mot grunnlaget: bare kjente prosjekter, bare
  * dager med ledig tid, hele halvtimer, og aldri mer enn det er plass til.
  * `endret` er true når noe måtte fjernes eller kortes ned.
+ *
+ * Med `erstatterUke` er forslaget hele den nye planen for den uka: da er all
+ * arbeidstid i uka tilgjengelig, og dager i andre uker er ikke lov.
  */
-export function kontrollerPlan(forslag: unknown, s: SamtaleGrunnlag): { linjer: PlanLinje[]; endret: boolean } {
+export function kontrollerPlan(forslag: unknown, s: SamtaleGrunnlag, erstatterUke?: number): { linjer: PlanLinje[]; endret: boolean } {
   if (!Array.isArray(forslag)) return { linjer: [], endret: forslag !== undefined && forslag !== null };
-  const ledig = new Map(s.dager.map((d) => [d.dato, d.ledig]));
+  const ledig = new Map(
+    s.dager.map((d) => [d.dato, erstatterUke === undefined ? d.ledig : d.ukenr === erstatterUke ? halvtimerNed(d.tilgjengelig) : 0]),
+  );
   const prosjekter = new Set(s.prosjekter.map((p) => p.id));
   const linjer: PlanLinje[] = [];
   let endret = false;
@@ -164,45 +170,164 @@ export function kontrollerPlan(forslag: unknown, s: SamtaleGrunnlag): { linjer: 
   return { linjer, endret };
 }
 
-/** Årsprognosen hvis planlinjene legges til. */
-export function prognoseMedPlan(g: KapasitetGrunnlag, linjer: PlanLinje[]): number {
+/** Planblokkene som styrer resten av uka: det en ny plan for uka erstatter. */
+export function ukasBlokker(g: KapasitetGrunnlag, s: SamtaleGrunnlag, ukenr: number): PlanBlokk[] {
+  const dag = s.dager.find((d) => d.ukenr === ukenr);
+  if (!dag) return [];
+  const mandag = mandagIUke(dag.dato);
+  const søndag = leggTilDagerISO(mandag, 6);
+  return g.blokker.filter((b) => (b.omfang === "uke" ? b.dato === mandag : b.dato >= g.idag && b.dato >= mandag && b.dato <= søndag));
+}
+
+/** Endrer seg når blokkene gjør det, så en plan som er endret i mellomtiden ikke overskrives. */
+export function blokkVersjon(blokker: PlanBlokk[]): string {
+  return blokker.map((b) => [b.id, b.prosjektId, b.omfang, b.dato, b.timer].join(":")).sort().join("|");
+}
+
+/** Årsprognosen hvis planlinjene legges til, og blokkene i `fjernes` tas bort. */
+export function prognoseMedPlan(g: KapasitetGrunnlag, linjer: PlanLinje[], fjernes: PlanBlokk[] = []): number {
   const nye = linjer.map((l, i) => ({ ...l, id: `forslag-${i}`, konsulentId: "", omfang: "dag" as const }));
-  return projisertFaktureringsgrad({ ...g, blokker: [...g.blokker, ...nye] }, `${g.idag.slice(0, 4)}-12-31`);
+  return projisertFaktureringsgrad({ ...g, blokker: [...g.blokker.filter((b) => !fjernes.includes(b)), ...nye] }, `${g.idag.slice(0, 4)}-12-31`);
 }
 
 export interface Samtalesvar {
   svar: string;
   plan: PlanLinje[];
+  /** Ukenummeret når `plan` er hele den nye planen for en uke som alt er planlagt. */
+  erstatterUke?: number;
   oppfølging: string[];
+}
+
+/** Forrige planforslag i samtalen, som «endre til 2 timer» viser til. */
+export interface ForrigePlan {
+  linjer: PlanLinje[];
+  erstatterUke?: number;
+  /** Godkjent: timene ligger alt i grunnlaget. */
+  lagret: boolean;
 }
 
 const STRUKTUR = "Hjelp meg å strukturere uka";
 const HVORFOR = "Hvorfor får jeg dette hintet?";
 const LEDIGE = "Hvilke prosjekter er ledige?";
+const KORTERE = "Endre til 5 timer hver dag";
+
+/** Uka som nevnes («uke 52», «neste uke»). `\b` hindrer at «bruke 7,5 t» leses som uke 7. */
+function nevntUke(q: string, s: SamtaleGrunnlag): number | undefined {
+  const nr = q.match(/\buke\s*(\d{1,2})\b(?![.,]\d)/);
+  if (nr) return Number(nr[1]);
+  return /\bneste uke/.test(q) ? ukenummer(leggTilDagerISO(s.idag, 7)) : undefined;
+}
+
+/** Prosjektet som nevnes med første ord i navnet, f.eks. «internt» eller «kjernebank». */
+function nevntProsjekt(q: string, s: SamtaleGrunnlag): SamtaleProsjekt | undefined {
+  const ord = q.split(/[^a-zæøå0-9]+/);
+  return s.prosjekter.find((p) => {
+    const første = p.navn.toLowerCase().split(/[^a-zæøå0-9]+/)[0];
+    return ord.some((o) => o === første || (første.length >= 5 && o.startsWith(første)));
+  });
+}
+
+/**
+ * Endringer i en uke: «endre til 2t hver dag», «4 timer på tirsdag», «hold
+ * fredag til internt», «fjern onsdag». Svarer med hele den nye planen for uka,
+ * eller undefined når meldingen ikke er en endring.
+ */
+function endreUke(q: string, s: SamtaleGrunnlag, forrige?: ForrigePlan): Samtalesvar | undefined {
+  if (/^\s*(hvorfor|hvordan|hva|når|hvor)\b/.test(q)) return undefined;
+  const tallene = [...q.matchAll(/(\btil\s+)?(\d+(?:[.,]\d+)?)\s*(?:t|timer?)\b/g)];
+  const valgt = tallene.find((m) => m[1]) ?? tallene.at(-1);
+  const ønsket = valgt ? Number(valgt[2].replace(",", ".")) : undefined;
+  const fjern = /\b(fjern|tøm|slett|dropp|fri)\b/.test(q);
+  const prosjekt = nevntProsjekt(q, s);
+  const nevnteDager = UKEDAGER.filter((d) => q.includes(d));
+  const bytt = prosjekt !== undefined && (nevnteDager.length > 0 || /\b(bytt|heller)\b/.test(q));
+  if (ønsket === undefined && !fjern && !bytt) return undefined;
+
+  const ukenr = nevntUke(q, s) ?? s.dager.find((d) => d.dato === forrige?.linjer[0]?.dato)?.ukenr ?? forrige?.erstatterUke ?? s.dager[0]?.ukenr;
+  const uka = s.dager.filter((d) => d.ukenr === ukenr);
+  const dager = uka.filter((d) => nevnteDager.length === 0 || nevnteDager.includes(d.ukedag));
+  if (dager.length === 0) {
+    return { svar: `Jeg finner ingen arbeidstid å planlegge der i uke ${ukenr}. Prøv en annen dag eller uke.`, plan: [], oppfølging: [STRUKTUR, HVORFOR] };
+  }
+
+  // Utgangspunktet: planen som ligger inne, pluss forslaget som ikke er godkjent ennå.
+  const aktuell = forrige && !forrige.lagret ? forrige : undefined;
+  const plan = new Map(
+    uka.map((d) => {
+      const lagret = aktuell && aktuell.erstatterUke === ukenr ? [] : d.planlagt.map((p) => ({ prosjektId: p.prosjektId, timer: halvtimer(p.timer) }));
+      const foreslått = aktuell?.linjer.filter((l) => l.dato === d.dato).map((l) => ({ prosjektId: l.prosjektId, timer: l.timer })) ?? [];
+      return [d.dato, [...lagret, ...foreslått]] as [string, { prosjektId: string; timer: number }[]];
+    }),
+  );
+  const sum = (linjer: { timer: number }[]) => linjer.reduce((x, l) => x + l.timer, 0);
+  const perProsjekt = new Map<string, number>();
+  for (const l of [...plan.values()].flat()) perProsjekt.set(l.prosjektId, (perProsjekt.get(l.prosjektId) ?? 0) + l.timer);
+  const hovedId = prosjekt?.id ?? [...perProsjekt].sort((a, b) => b[1] - a[1])[0]?.[0] ?? s.prosjekter.find((p) => p.fakturerbar)?.id;
+  if (!hovedId) return undefined;
+
+  let forTrangt = false;
+  for (const d of dager) {
+    const nå = plan.get(d.dato)!;
+    const plass = halvtimerNed(d.tilgjengelig);
+    if (ønsket !== undefined && ønsket > 0) {
+      // Uten prosjektnavn endres det dagen alt brukes mest på.
+      const id = prosjekt?.id ?? [...nå].sort((a, b) => b.timer - a.timer)[0]?.prosjektId ?? hovedId;
+      const andre = nå.filter((l) => l.prosjektId !== id);
+      const timer = Math.min(halvtimerNed(ønsket), Math.max(0, plass - sum(andre)));
+      if (timer < ønsket) forTrangt = true;
+      plan.set(d.dato, [...andre, { prosjektId: id, timer }]);
+    } else if (fjern || ønsket === 0) {
+      plan.set(d.dato, prosjekt ? nå.filter((l) => l.prosjektId !== prosjekt.id) : []);
+    } else {
+      plan.set(d.dato, [{ prosjektId: hovedId, timer: Math.min(plass, sum(nå) || plass) }]);
+    }
+  }
+
+  const linjer = uka.flatMap((d) => plan.get(d.dato)!.filter((l) => l.timer > 0).map((l) => ({ dato: d.dato, ...l })));
+  const ledig = uka.reduce((x, d) => x + halvtimerNed(d.tilgjengelig), 0) - sum(linjer);
+  const harPlan = uka.some((d) => d.planlagt.length > 0);
+  if (linjer.length === 0 && !harPlan) {
+    return { svar: `Da er det ingenting å planlegge i uke ${ukenr}.`, plan: [], oppfølging: [STRUKTUR, HVORFOR] };
+  }
+  const svar = [
+    linjer.length > 0 ? `Her er en ny plan for uke ${ukenr} på ${t(sum(linjer))} timer.` : `Da tømmer jeg planen for uke ${ukenr}.`,
+    forTrangt ? "Noen dager har ikke plass til alt du ba om." : "",
+    ledig > 0 ? `${t(ledig)} timer i uka blir stående ledige.` : "",
+    harPlan && linjer.length > 0 ? "Den erstatter planen som ligger inne, når du godkjenner." : "",
+  ];
+  return {
+    svar: svar.filter(Boolean).join(" "),
+    plan: linjer,
+    erstatterUke: harPlan ? ukenr : undefined,
+    oppfølging: [prosjekt?.fakturerbar === false ? KORTERE : "Hold fredag til internt", HVORFOR],
+  };
+}
 
 /** Svar uten språkmodell: kjenner igjen de vanligste spørsmålene. */
-export function regelsvar(spørsmål: string, s: SamtaleGrunnlag): Samtalesvar {
+export function regelsvar(spørsmål: string, s: SamtaleGrunnlag, forrige?: ForrigePlan): Samtalesvar {
   const q = spørsmål.toLowerCase();
 
-  if (/strukturer|planlegg|fyll|uke|uka/.test(q)) {
-    const nevnt = q.match(/uke\s*(\d{1,2})/);
-    const ønsket = nevnt ? Number(nevnt[1]) : undefined;
+  const endring = endreUke(q, s, forrige);
+  if (endring) return endring;
+
+  if (/strukturer|planlegg|\bfyll|\buke|\buka\b/.test(q)) {
+    const ønsket = nevntUke(q, s);
     const plan = foreslåUkeplan(s, ønsket);
     if (plan.length === 0) {
       const hvor = ønsket ? `uke ${ønsket}` : "de neste ukene";
       return {
-        svar: `Jeg finner ingen ledig tid å fylle i ${hvor}. Vil du endre noe som alt er planlagt, gjør du det i planleggeren.`,
+        svar: `Jeg finner ingen ledig tid å fylle i ${hvor}. Vil du endre noe som alt er planlagt, kan du for eksempel skrive «5 timer hver dag» eller «hold fredag til internt».`,
         plan,
-        oppfølging: [HVORFOR, LEDIGE],
+        oppfølging: [KORTERE, HVORFOR],
       };
     }
     const ukenr = s.dager.find((d) => d.dato === plan[0].dato)!.ukenr;
     const sum = plan.reduce((x, l) => x + l.timer, 0);
-    const navn = [...new Set(plan.map((l) => s.prosjekter.find((p) => p.id === l.prosjektId)!.navn))].join(" og ");
+    const navn = [...new Set(plan.map((l) => s.prosjekter.find((p) => p.id === l.prosjektId)!.navn))];
     return {
-      svar: `Du har ${t(sum)} ledige timer i uke ${ukenr}. Jeg foreslår å bruke dem på ${navn}, som du har jobbet mest med i det siste, med hele dager per prosjekt så du slipper å bytte så ofte. Passer det?`,
+      svar: `Du har ${t(sum)} ledige timer i uke ${ukenr}. Jeg foreslår å bruke dem på ${navn.join(" og ")}, som du har jobbet mest med i det siste${navn.length > 1 ? ", med hele dager per prosjekt så du slipper å bytte så ofte" : ""}. Er det for mye, kan du be om færre timer per dag.`,
       plan,
-      oppfølging: [HVORFOR, LEDIGE],
+      oppfølging: [KORTERE, HVORFOR, LEDIGE],
     };
   }
 
@@ -237,6 +362,10 @@ export function regelsvar(spørsmål: string, s: SamtaleGrunnlag): Samtalesvar {
 
 function rund(x: number): number {
   return Math.round(x * 10) / 10;
+}
+
+function halvtimer(x: number): number {
+  return Math.round(x * 2) / 2;
 }
 
 function halvtimerNed(x: number): number {

@@ -2,7 +2,7 @@
 // språkmodellen kan aldri planlegge mer enn det er plass til.
 import { describe, expect, it, vi } from "vitest";
 import type { KapasitetGrunnlag } from "../src/lib/kapasitet";
-import { foreslåUkeplan, kontrollerPlan, lagSamtaleGrunnlag, prognoseMedPlan, regelsvar } from "../src/lib/samtale";
+import { blokkVersjon, foreslåUkeplan, kontrollerPlan, lagSamtaleGrunnlag, prognoseMedPlan, regelsvar, ukasBlokker } from "../src/lib/samtale";
 import { grunnlagSomTekst, harUkjenteTall, spørSpråkmodell } from "../src/lib/samtaleLlm";
 import type { PlanBlokk, Project, TimeEntry } from "../src/lib/types";
 
@@ -92,6 +92,53 @@ describe("kontrollerPlan", () => {
   });
 });
 
+describe("endringer uten språkmodell", () => {
+  // Planen fra skjermbildet: hele uka på ett prosjekt, godkjent.
+  const full = ["02", "03", "04", "05", "06"].map((d, i): PlanBlokk => ({ id: `f${i}`, konsulentId: "k1", prosjektId: "p1", omfang: "dag", dato: `2026-11-${d}`, timer: 7.5 }));
+  const { g, s } = grunnlag({ blokker: full });
+  const forrige = { linjer: full.map(({ dato, prosjektId, timer }) => ({ dato, prosjektId, timer })), lagret: true };
+
+  it("endrer en godkjent plan til 2 timer hver dag, og leser ikke «bruke 7,5t» som uke 7", () => {
+    const r = regelsvar("Det er urealistisk at jeg kommer til å bruke 7,5t på dette. Kan du endre til 2t hver dag.", s, forrige);
+    expect(r.erstatterUke).toBe(45);
+    expect(r.plan.map((l) => l.timer)).toEqual([2, 2, 2, 2, 2]);
+    expect(kontrollerPlan(r.plan, s, 45)).toEqual({ linjer: r.plan, endret: false });
+    expect(prognoseMedPlan(g, r.plan, ukasBlokker(g, s, 45))).toBeLessThan(s.årsprognose);
+  });
+
+  it("bytter én dag til et annet prosjekt og lar resten stå", () => {
+    const r = regelsvar("Hold fredag til internt", s, forrige);
+    expect(r.plan.map((l) => [l.prosjektId, l.timer])).toEqual([["p1", 7.5], ["p1", 7.5], ["p1", 7.5], ["p1", 7.5], ["p8", 7.5]]);
+  });
+
+  it("endrer én dag, fjerner en dag og tømmer uka", () => {
+    expect(regelsvar("4 timer på tirsdag", s, forrige).plan.map((l) => l.timer)).toEqual([7.5, 4, 7.5, 7.5, 7.5]);
+    expect(regelsvar("Fjern onsdag", s, forrige).plan).toHaveLength(4);
+    expect(regelsvar("Tøm uka", s, forrige)).toMatchObject({ plan: [], erstatterUke: 45 });
+  });
+
+  it("sier fra når det ikke er plass", () => {
+    const r = regelsvar("Sett 12 timer på mandag", s, forrige);
+    expect(r.plan[0].timer).toBe(7.5);
+    expect(r.svar).toContain("ikke plass");
+  });
+
+  it("endrer et forslag som ikke er godkjent, uten å erstatte noe", () => {
+    const tom = grunnlag({ blokker: [] }).s;
+    const r = regelsvar("Endre til 5 timer hver dag", tom, { linjer: foreslåUkeplan(tom), lagret: false });
+    expect(r.erstatterUke).toBeUndefined();
+    expect(r.plan.map((l) => l.timer)).toEqual([5, 5, 5, 5, 5]);
+  });
+
+  it("tar ikke spørsmål om timer som en endring", () => {
+    expect(regelsvar("Hvorfor mangler jeg 300 timer på målet?", s).plan).toEqual([]);
+  });
+
+  it("gir ny versjon når blokkene i uka endres", () => {
+    expect(blokkVersjon(full)).not.toBe(blokkVersjon([{ ...full[0], timer: 2 }, ...full.slice(1)]));
+  });
+});
+
 describe("harUkjenteTall", () => {
   it("godtar tall fra dataene og summer av planen, men ikke oppdiktede", () => {
     const plan = [{ dato: "2026-11-02", prosjektId: "p1", timer: 7.5 }, { dato: "2026-11-03", prosjektId: "p1", timer: 7.5 }];
@@ -111,7 +158,7 @@ describe("spørSpråkmodell", () => {
 
   it("bruker svaret, og sender aldri navn på konsulenten", async () => {
     const { k, create } = klient(JSON.stringify({ svar: "Klart!", plan: [], oppfolging: ["Ja", "Nei"] }));
-    expect(await spørSpråkmodell(meldinger, s, k)).toEqual({ svar: "Klart!", plan: [], oppfølging: ["Ja", "Nei"], ukjenteTall: false });
+    expect(await spørSpråkmodell(meldinger, s, k)).toEqual({ svar: "Klart!", plan: [], erstatterUke: undefined, oppfølging: ["Ja", "Nei"], ukjenteTall: false });
     expect(create.mock.calls[0][0].model).toBe("claude-haiku-5-5");
     expect(JSON.stringify(create.mock.calls[0][0])).not.toContain("k1");
   });

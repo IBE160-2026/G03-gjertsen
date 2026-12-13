@@ -135,6 +135,14 @@ test("FR-27: en plan som godkjennes i planleggeren, vises i kalenderen med en ga
   await page.getByRole("button", { name: "Legg inn i planen" }).click();
   await page.getByRole("link", { name: "Se planleggeren" }).click();
   await expect(page.getByRole("group", { name: /^Mandag/ }).getByLabel(/^Flytt /)).toHaveCount(1);
+
+  // En plan som er lagt inn, kan endres i samtalen.
+  await page.getByRole("textbox", { name: "Skriv til assistenten" }).fill("Jeg kommer ikke til å bruke 7,5t på dette. Endre til 2t hver dag");
+  await page.getByRole("button", { name: "Spør", exact: true }).click();
+  await expect(page.getByText(/^Ny plan for uke/)).toBeVisible();
+  await page.getByRole("button", { name: "Oppdater planen" }).click();
+  await expect(page.getByText("Planen er oppdatert.")).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Mandag/ }).getByLabel(/^Flytt .* 2 timer/)).toHaveCount(1);
 });
 
 test("UJ-2: dra en blokk inn i dagsrammen og lagre dagen", async ({ page }) => {

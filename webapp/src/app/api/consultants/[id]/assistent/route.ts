@@ -2,11 +2,23 @@
 // ingenting — det skjer først i ./godkjenn. Bare konsulenten selv.
 import { NextResponse } from "next/server";
 import { feil, krevKonsulent } from "@/lib/api";
-import { kontrollerPlan, prognoseMedPlan, regelsvar } from "@/lib/samtale";
+import { mandagIUke } from "@/lib/kapasitet";
+import { blokkVersjon, kontrollerPlan, prognoseMedPlan, regelsvar, ukasBlokker, type ForrigePlan, type SamtaleGrunnlag } from "@/lib/samtale";
 import { hentSamtaleGrunnlag } from "@/lib/samtaleData";
 import { MAKS_MELDINGER, MAKS_TEGN, spørSpråkmodell, type Samtalemelding } from "@/lib/samtaleLlm";
 
 export const dynamic = "force-dynamic";
+
+/** Planen fra et tidligere svar, slik nettleseren sendte den tilbake — kontrollert på nytt. */
+function lesForrigePlan(p: unknown, s: SamtaleGrunnlag): ForrigePlan | undefined {
+  if (!p || typeof p !== "object") return undefined;
+  const { linjer, erstatterUke, lagret } = p as Record<string, unknown>;
+  const uke = typeof erstatterUke === "number" ? erstatterUke : undefined;
+  // En godkjent plan opptar selv timene sine, så den måles mot hele arbeidstiden.
+  const første = Array.isArray(linjer) ? linjer[0]?.dato : undefined;
+  const målUke = lagret === true ? (uke ?? s.dager.find((d) => d.dato === første)?.ukenr) : uke;
+  return { linjer: kontrollerPlan(linjer, s, målUke).linjer, erstatterUke: uke, lagret: lagret === true };
+}
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     alle.push({
       rolle: m.rolle,
       tekst: m.tekst.slice(0, 2000),
-      plan: m.rolle === "assistent" ? kontrollerPlan(m.plan, samtale).linjer : undefined,
+      plan: m.rolle === "assistent" ? lesForrigePlan(m.plan, samtale) : undefined,
     });
   }
   const siste = alle.at(-1);
@@ -35,8 +47,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const meldinger = alle.slice(alle.findIndex((m) => m.rolle === "bruker"));
 
   const fraModell = await spørSpråkmodell(meldinger, samtale);
-  const svar = fraModell ?? regelsvar(siste.tekst, samtale);
-  const { linjer, endret } = kontrollerPlan(svar.plan, samtale);
+  const svar = fraModell ?? regelsvar(siste.tekst, samtale, meldinger.findLast((m) => m.plan)?.plan);
+  // Er det ingenting å erstatte i uka, er forslaget bare en vanlig utfylling.
+  const gamle = svar.erstatterUke === undefined ? [] : ukasBlokker(kapasitet, samtale, svar.erstatterUke);
+  const erstatterUke = gamle.length > 0 ? svar.erstatterUke : undefined;
+  const { linjer, endret } = kontrollerPlan(svar.plan, samtale, erstatterUke);
+  const førsteDag = linjer[0]?.dato ?? samtale.dager.find((d) => d.ukenr === erstatterUke)?.dato;
+  // En tom plan er bare et forslag når det var meningen å tømme uka.
+  const harForslag = førsteDag !== undefined && (linjer.length > 0 || svar.plan.length === 0);
   const prosjekt = new Map(samtale.prosjekter.map((p) => [p.id, p.navn]));
   const dag = new Map(samtale.dager.map((d) => [d.dato, d]));
 
@@ -44,10 +62,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     svar: svar.svar,
     oppfølging: svar.oppfølging,
     kilde: fraModell ? "llm" : "regler",
+    // Nøkkelen finnes, men modellen svarte ikke.
+    aiFeilet: !fraModell && Boolean(process.env.ANTHROPIC_API_KEY),
     ukjenteTall: fraModell?.ukjenteTall ?? false,
     plan:
-      linjer.length > 0
+      harForslag
         ? {
+            mandag: mandagIUke(førsteDag),
+            erstatter:
+              erstatterUke === undefined
+                ? null
+                : {
+                    ukenr: erstatterUke,
+                    versjon: blokkVersjon(gamle),
+                    timer: samtale.dager.filter((d) => d.ukenr === erstatterUke).reduce((s, d) => s + d.planlagt.reduce((x, p) => x + p.timer, 0), 0),
+                  },
             linjer: linjer.map((l) => ({
               ...l,
               prosjekt: prosjekt.get(l.prosjektId)!,
@@ -56,7 +85,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
             })),
             justert: endret,
             prognoseFør: samtale.årsprognose,
-            prognoseEtter: prognoseMedPlan(kapasitet, linjer),
+            prognoseEtter: prognoseMedPlan(kapasitet, linjer, erstatterUke === undefined ? [] : gamle),
           }
         : null,
   });

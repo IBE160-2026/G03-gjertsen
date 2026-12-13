@@ -7,11 +7,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { tall, timer } from "@/lib/format";
-import { mandagIUke } from "@/lib/kapasitet";
 import { Ikon } from "./Ikon";
 
 interface Plan {
   linjer: { dato: string; prosjektId: string; timer: number; prosjekt: string; ukedag: string; ukenr: number }[];
+  mandag: string;
+  /** Satt når planen erstatter det som alt ligger i uka. */
+  erstatter: { ukenr: number; versjon: string; timer: number } | null;
+  lagret?: boolean;
   justert: boolean;
   prognoseFør: number;
   prognoseEtter: number;
@@ -22,6 +25,7 @@ interface Innlegg {
   tekst: string;
   plan?: Plan | null;
   kilde?: "llm" | "regler";
+  aiFeilet?: boolean;
   ukjenteTall?: boolean;
 }
 
@@ -67,11 +71,15 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
       const res = await fetch(`/api/consultants/${konsulentId}/assistent`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ meldinger: samtale.map((m) => ({ rolle: m.rolle, tekst: m.tekst, plan: m.plan?.linjer })) }),
+        body: JSON.stringify({ meldinger: samtale.map((m) => ({
+            rolle: m.rolle,
+            tekst: m.tekst,
+            plan: m.plan && { linjer: m.plan.linjer, erstatterUke: m.plan.erstatter?.ukenr, lagret: m.plan.lagret },
+          })) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.feil);
-      setInnlegg([...samtale, { rolle: "assistent", tekst: data.svar, plan: data.plan, kilde: data.kilde, ukjenteTall: data.ukjenteTall }]);
+      setInnlegg([...samtale, { rolle: "assistent", tekst: data.svar, plan: data.plan, kilde: data.kilde, aiFeilet: data.aiFeilet, ukjenteTall: data.ukjenteTall }]);
       setValg(data.oppfølging ?? []);
     } catch (e) {
       // Legg meldingen tilbake i feltet, så den kan sendes på nytt.
@@ -100,10 +108,18 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
               >
                 <span className="sr-only">{m.rolle === "bruker" ? "Du: " : "Assistenten: "}</span>
                 <p className="whitespace-pre-line">{m.tekst}</p>
-                {m.plan && <Planforslag konsulentId={konsulentId} plan={m.plan} aktiv={i === innlegg.length - 1 && !venter} påNaviger={påNaviger} />}
+                {m.plan && (
+                  <Planforslag
+                    konsulentId={konsulentId}
+                    plan={m.plan}
+                    aktiv={i === innlegg.length - 1 && !venter}
+                    påNaviger={påNaviger}
+                    påLagret={() => setInnlegg((alle) => alle.map((x, n) => (n === i && x.plan ? { ...x, plan: { ...x.plan, lagret: true } } : x)))}
+                  />
+                )}
                 {m.rolle === "assistent" && (
                   <p className="mt-1.5 text-xs text-text-secondary">
-                    {m.kilde === "llm" ? "Skrevet av KI, som kan ta feil." : "Regelbasert svar."}
+                    {m.kilde === "llm" ? "Skrevet av KI, som kan ta feil." : m.aiFeilet ? "AI svarte ikke, så dette er et regelbasert svar." : "Regelbasert svar."}
                     {m.ukjenteTall && " Svaret har tall appen ikke har kontrollert."}
                   </p>
                 )}
@@ -134,7 +150,7 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
         <input
           aria-label="Skriv til assistenten"
           className="felt min-w-0 flex-1"
-          placeholder="F.eks. «Hold fredag til internt»"
+          placeholder="F.eks. «2 timer hver dag»"
           maxLength={600}
           value={tekst}
           onChange={(e) => setTekst(e.target.value)}
@@ -152,9 +168,21 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
   );
 }
 
-function Planforslag({ konsulentId, plan, aktiv, påNaviger }: { konsulentId: string; plan: Plan; aktiv: boolean; påNaviger: () => void }) {
+function Planforslag({
+  konsulentId,
+  plan,
+  aktiv,
+  påNaviger,
+  påLagret,
+}: {
+  konsulentId: string;
+  plan: Plan;
+  aktiv: boolean;
+  påNaviger: () => void;
+  påLagret: () => void;
+}) {
   const router = useRouter();
-  const [status, setStatus] = useState<"klar" | "lagrer" | "lagret" | "avslått">("klar");
+  const [status, setStatus] = useState<"klar" | "lagrer" | "avslått">("klar");
   const [feil, setFeil] = useState("");
   const sum = plan.linjer.reduce((s, l) => s + l.timer, 0);
   const uker = [...new Set(plan.linjer.map((l) => l.ukenr))];
@@ -166,10 +194,10 @@ function Planforslag({ konsulentId, plan, aktiv, påNaviger }: { konsulentId: st
       const res = await fetch(`/api/consultants/${konsulentId}/assistent/godkjenn`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ linjer: plan.linjer.map(({ dato, prosjektId, timer }) => ({ dato, prosjektId, timer })) }),
+        body: JSON.stringify({ linjer: plan.linjer.map(({ dato, prosjektId, timer }) => ({ dato, prosjektId, timer })), erstatter: plan.erstatter }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).feil);
-      setStatus("lagret");
+      påLagret();
       router.refresh();
     } catch (e) {
       setStatus("klar");
@@ -180,8 +208,9 @@ function Planforslag({ konsulentId, plan, aktiv, påNaviger }: { konsulentId: st
   return (
     <div className="mt-2 rounded-lg border border-surface-border bg-surface-card p-3">
       <div className="font-semibold">
-        Forslag for uke {uker.join(" og ")} · {timer(sum)} t
+        {plan.erstatter ? `Ny plan for uke ${plan.erstatter.ukenr}` : `Forslag for uke ${uker.join(" og ")}`} · {timer(sum)} t
       </div>
+      {plan.erstatter && <p className="text-xs text-text-secondary">Erstatter planen på {timer(plan.erstatter.timer)} t for resten av uka.</p>}
       <ul className="mt-1.5 space-y-1">
         {plan.linjer.map((l) => (
           <li key={`${l.dato}-${l.prosjektId}`} className="flex justify-between gap-3">
@@ -196,19 +225,19 @@ function Planforslag({ konsulentId, plan, aktiv, påNaviger }: { konsulentId: st
         Årsprognose: {tall(plan.prognoseFør * 100)} % → {tall(plan.prognoseEtter * 100)} %, regnet ut av appen.
         {plan.justert && " Forslaget er tilpasset den ledige tiden din."}
       </p>
-      {status === "lagret" && (
+      {plan.lagret && (
         <p role="status" className="mt-2 flex flex-wrap items-center gap-1 font-medium">
-          <Ikon navn="sjekk" className="h-4 w-4" /> Lagt inn i planen.
-          <Link href={`/konsulent/${konsulentId}/planlegg?uke=${mandagIUke(plan.linjer[0].dato)}`} onClick={påNaviger} className="lenke">
+          <Ikon navn="sjekk" className="h-4 w-4" /> {plan.erstatter ? "Planen er oppdatert." : "Lagt inn i planen."}
+          <Link href={`/konsulent/${konsulentId}/planlegg?uke=${plan.mandag}`} onClick={påNaviger} className="lenke">
             Se planleggeren
           </Link>
         </p>
       )}
       {status === "avslått" && <p className="mt-2 text-text-secondary">Ikke lagt inn.</p>}
-      {aktiv && (status === "klar" || status === "lagrer") && (
+      {aktiv && !plan.lagret && status !== "avslått" && (
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className="knapp knapp-primær py-1.5" disabled={status === "lagrer"} onClick={godkjenn}>
-            {status === "lagrer" ? "Legger inn …" : "Legg inn i planen"}
+            {status === "lagrer" ? "Lagrer …" : plan.erstatter ? "Oppdater planen" : "Legg inn i planen"}
           </button>
           <button type="button" className="knapp knapp-sekundær py-1.5" disabled={status === "lagrer"} onClick={() => setStatus("avslått")}>
             Nei takk
