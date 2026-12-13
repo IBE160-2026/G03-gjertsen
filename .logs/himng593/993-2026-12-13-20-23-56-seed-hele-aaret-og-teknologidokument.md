@@ -18,7 +18,7 @@ Lukke to åpne punkter: (2) seed-dataen sluttet 29.10.2026, så med `AS_OF_DATE=
 - Nytt dokument: `_bmad-output/planning-artifacts/architecture/technology-faktureringsassistent.md` (hva systemet er, runtime-arkitektur, server/domenelag, frontend, drift, miljøvariabler, kontoer, sjekkliste/veien mot produksjon). Lenket fra rot-README. `webapp/README.md` er oppdatert om testdataen.
 - Verifisert: `tsc --noEmit` er ren, Vitest 109/109 og Playwright 12/12.
 - Lukker åpent punkt fra [implementer-prd](995-2026-12-09-23-30-00-implementer-prd.md) (seed-dato) og fra [nytt-design](994-2026-12-10-00-30-00-nytt-design.md) (teknologidokument for appen er laget; Website V2-fila er beholdt urørt).
-- Endringene er ikke committet.
+- Committet som `3b07fde` («Seed for hele 2026 og teknologidokument for appen») og pushet til `origin/main` etter ønske fra brukeren.
 
 ### Åpne punkter
 Ingen.
