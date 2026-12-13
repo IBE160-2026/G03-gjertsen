@@ -56,7 +56,7 @@ Nettleser (desktop / mobil)
 | `data/seed/` | Simulert testdata, generert av `npm run seed`, i git | nei |
 | `data/runtime/` | Kopi appen leser og skriver til, gitignorert | nei |
 | Supabase | Database i stedet for `data/runtime/` når `DATA_BACKEND=supabase` | ja, valgfri |
-| Anthropic (Claude) | Omformulerer hint («Be AI om et friskere hint») | ja, valgfri |
+| Anthropic (Claude) | Omformulerer hint, og svarer i «Snakk om uka di» | ja, valgfri |
 | Clockify | Henter timer for én koblet konsulent | ja, valgfri |
 | Tripletex | Henter timer og skriver timer ført i appen, for én koblet konsulent | ja, valgfri |
 
@@ -91,7 +91,7 @@ Nettleser (desktop / mobil)
 
 **API-ruter (utvalg):** `/api/login`, `/api/logout`, `/api/consultants/[id]/timesheet`, `/dag/[dato]`, `/planblokker`,
 `/sync/[kilde]`, `/tripletex/send`, `/api/prosjekter/[pid]/apen` og `/bli-med`, `/api/meldinger`, `/api/foresporsler/[fid]`,
-`/api/hint/rephrase`, `/api/meta`.
+`/api/hint/rephrase`, `/api/consultants/[id]/assistent` (samtale) og `…/assistent/godkjenn` (lagrer et godkjent ukeforslag), `/api/meta`.
 
 **Datamodell (`types.ts`):** `Consultant` (med individuelt mål), `Leader` (rolle), `Portfolio`, `Project` (fakturerbar,
 portefølje, ev. «ledig»), `TimeEntry` (`fakturerbar | internt | ferie | sykdom`, ev. `kilde` og `eksternId`),

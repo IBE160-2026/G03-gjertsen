@@ -11,6 +11,7 @@ import {
   fraværPerDag,
   planlagtIPeriode,
   tilgjengeligeTimerPåDag,
+  årsstatus,
   type KapasitetGrunnlag,
 } from "./kapasitet";
 import {
@@ -130,6 +131,7 @@ export function beregnSnapshot(konsulentId: string): UtilizationSnapshot | undef
     gjenståendeVirkedager: arbeidsdagerIPerioden,
     prosjektNavn: hovedprosjekt ? g.prosjekter.get(hovedprosjekt[0])?.navn : undefined,
     måned: periode.navn,
+    kanNåMåletIÅr: årsstatus(g).kanNåMålet,
   });
 
   const severity: UtilizationSnapshot["severity"] = !varsel.varselUtløst

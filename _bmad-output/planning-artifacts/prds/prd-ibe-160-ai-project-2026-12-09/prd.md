@@ -15,7 +15,7 @@ It builds on the product brief (`../../briefs/brief-ibe-160-ai-project-2026-09-1
 
 The product already exists in part (`webapp/`). Each requirement is marked **Built** or **New**, so the gap between this PRD and the code is visible.
 
-**Implementation status (2026-12-10):** FR-1 to FR-26 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 108 unit tests and 12 end-to-end tests. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
+**Implementation status (2026-12-13):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 126 unit tests and 16 end-to-end test runs. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
 
 Vocabulary is fixed in §3 Glossary. Features are grouped in §4 with globally numbered requirements (FR-n). Inferences not confirmed by the product owner are tagged `[ASSUMPTION]` and indexed in §13. API mapping lives in `addendum.md`; every decision is logged in `.memlog.md`.
 
@@ -131,6 +131,7 @@ A consultant can see their utilization rate (YTD), status (on target / warning /
 **Consequences (testable):**
 - The brief's three worked examples pass as unit tests.
 - Planned billable hours for the warning rule come from plan blocks (§5), replacing the monthly plan form.
+- When the yearly target can no longer be reached before year-end, the hint says so and does not suggest catching up next year.
 
 #### FR-26: Actionable suggestions — *New (added 2026-12-10)*
 The dashboard shows up to three suggestions, each with an action, instead of only a status sentence. Realizes UJ-1, UJ-4.
@@ -141,6 +142,18 @@ The dashboard shows up to three suggestions, each with an action, instead of onl
 - A strongest period clearly above the year’s rate → names the project worked on then, with a link to plan more of it.
 - A warning → the shortfall as extra billable hours per remaining week, or an honest statement when it cannot be reached this year.
 - All numbers come from the rules; no suggestion when nothing needs doing.
+
+#### FR-27: Talk about the hint and structure the week — *New (added 2026-12-13)*
+The consultant can have a conversation about the hint and get help structuring the week. The dashboard invites them to, with ready-made questions and follow-ups. Realizes UJ-1.
+
+**Consequences (testable):**
+- The assistant can propose plan blocks for unplanned time in the current and the next three weeks. Nothing is saved until the consultant approves the proposal.
+- Every proposal is checked by rules, whoever wrote it: only the consultant's own and internal projects, whole half hours, and never more than the unplanned hours that day. The check is repeated on approval, so the same proposal cannot be added twice.
+- The app, not the language model, calculates the projected utilization shown with a proposal.
+- When the yearly target can no longer be reached, the answer says so.
+- Without an API key, or when the language model fails, rule-based answers cover the three ready-made questions, including a proposed week.
+- Answers written by the language model are labelled, and marked when they contain a number the app cannot trace to its data.
+- Only the consultant can use their own conversation; it is not stored.
 
 #### FR-3: Messages on the dashboard — *New*
 A consultant sees the number of unread messages and the latest messages on the dashboard. Realizes UJ-4.
@@ -348,6 +361,7 @@ Time entries and utilization rates are personal data about work performance. Con
 
 - Access follows roles strictly (FR-20), enforced on the server.
 - Trend insights are private to the consultant (FR-11).
+- The conversation (FR-27) sends utilization figures, plans and project names to Anthropic when a key is configured, but not the consultant's name. Without a key nothing leaves the app.
 - Leaders see status and capacity, never the consultant's day-by-day entries beyond the read-only status view (FR-15).
 
 ## 8. Non-Goals
@@ -357,11 +371,12 @@ Time entries and utilization rates are personal data about work performance. Con
 - No real authentication, registration or multi-company support.
 - No email, Slack or push notifications.
 - No AI forecasts. Projections come from the consultant's own plan; insights are rule-based and retrospective.
+- No autonomous agent. The assistant (FR-27) answers and proposes when asked; the consultant decides.
 
 ## 9. MVP Scope
 
 ### 9.1 In Scope (15 December 2026)
-FR-1 to FR-26.
+FR-1 to FR-27.
 
 ### 9.2 Out of Scope
 - More integrations (Harvest, Toggl, CSV import); the integration layer is built for them.

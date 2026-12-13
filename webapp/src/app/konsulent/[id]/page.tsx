@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppShell, Kort, Nøkkeltall, SideTopp } from "@/components/AppShell";
 import { Forslag } from "@/components/Forslag";
 import { HintKort } from "@/components/HintKort";
+import { HintSamtale } from "@/components/HintSamtale";
 import { Avatar, Ikon } from "@/components/Ikon";
 import { StatusBadge } from "@/components/StatusBadge";
 import { UkeHistorikk } from "@/components/UkeHistorikk";
@@ -165,12 +166,13 @@ export default async function KonsulentOversikt({ params }: PageProps<"/konsulen
         </div>
 
         <div className="space-y-4 sm:space-y-5">
+          <Kort tittel="Snakk om uka di">
+            <HintKort key={snapshot.hint} hint={snapshot.hint} />
+            <HintSamtale konsulentId={id} />
+          </Kort>
+
           <Kort tittel="Forslag til deg">
             <Forslag forslag={forslag} />
-            <div className="mt-5 border-t border-surface-border pt-4">
-              <h3 className="overskrift-liten mb-1">Status</h3>
-              <HintKort hint={snapshot.hint} />
-            </div>
           </Kort>
 
           <Kort

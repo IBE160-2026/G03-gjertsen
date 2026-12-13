@@ -1,0 +1,208 @@
+"use client";
+
+// «Snakk om uka di» (PRD FR-27): konsulenten kan spørre om hintet og få hjelp
+// til å strukturere uka. Planforslag lagres først når de godkjennes her.
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { tall, timer } from "@/lib/format";
+import { Ikon } from "./Ikon";
+
+interface Plan {
+  linjer: { dato: string; prosjektId: string; timer: number; prosjekt: string; ukedag: string; ukenr: number }[];
+  justert: boolean;
+  prognoseFør: number;
+  prognoseEtter: number;
+}
+
+interface Innlegg {
+  rolle: "bruker" | "assistent";
+  tekst: string;
+  plan?: Plan | null;
+  kilde?: "llm" | "regler";
+  ukjenteTall?: boolean;
+}
+
+const START = ["Hjelp meg å strukturere uka", "Hvorfor får jeg dette hintet?", "Hvilke prosjekter er ledige?"];
+
+export function HintSamtale({ konsulentId }: { konsulentId: string }) {
+  const [innlegg, setInnlegg] = useState<Innlegg[]>([]);
+  const [valg, setValg] = useState(START);
+  const [tekst, setTekst] = useState("");
+  const [venter, setVenter] = useState(false);
+  const [feil, setFeil] = useState("");
+  const logg = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Vis det nyeste innlegget fra starten, så et langt svar kan leses ovenfra.
+    const siste = logg.current?.lastElementChild as HTMLElement | null | undefined;
+    if (siste) logg.current?.scrollTo({ top: siste.offsetTop });
+  }, [innlegg, venter]);
+
+  async function send(melding: string) {
+    const ren = melding.trim();
+    if (!ren || venter) return;
+    const samtale: Innlegg[] = [...innlegg, { rolle: "bruker", tekst: ren }];
+    setInnlegg(samtale);
+    setTekst("");
+    setFeil("");
+    setVenter(true);
+    try {
+      const res = await fetch(`/api/consultants/${konsulentId}/assistent`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ meldinger: samtale.map((m) => ({ rolle: m.rolle, tekst: m.tekst, plan: m.plan?.linjer })) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.feil);
+      setInnlegg([...samtale, { rolle: "assistent", tekst: data.svar, plan: data.plan, kilde: data.kilde, ukjenteTall: data.ukjenteTall }]);
+      setValg(data.oppfølging ?? []);
+    } catch (e) {
+      // Legg meldingen tilbake i feltet, så den kan sendes på nytt.
+      setInnlegg(innlegg);
+      setTekst(ren);
+      setFeil((e instanceof Error && e.message) || "Fikk ikke svar. Prøv igjen.");
+    } finally {
+      setVenter(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 border-t border-surface-border pt-4">
+      {innlegg.length === 0 ? (
+        <p className="text-sm text-text-secondary">Lurer du på noe, eller vil du ha hjelp til å fylle uka? Spør i vei.</p>
+      ) : (
+        <div ref={logg} role="log" aria-label="Samtale om uka" tabIndex={0} className="relative max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+          {innlegg.map((m, i) => (
+            <div key={i} className={m.rolle === "bruker" ? "flex justify-end" : ""}>
+              <div
+                className={`relative rounded-xl px-3 py-2 text-sm leading-relaxed ${
+                  m.rolle === "bruker" ? "max-w-[85%] bg-brand-soft text-brand-tekst" : "bg-surface-sunken"
+                }`}
+              >
+                <span className="sr-only">{m.rolle === "bruker" ? "Du: " : "Assistenten: "}</span>
+                <p className="whitespace-pre-line">{m.tekst}</p>
+                {m.plan && <Planforslag konsulentId={konsulentId} plan={m.plan} aktiv={i === innlegg.length - 1 && !venter} />}
+                {m.rolle === "assistent" && (
+                  <p className="mt-1.5 text-xs text-text-secondary">
+                    {m.kilde === "llm" ? "Skrevet av KI, som kan ta feil." : "Regelbasert svar."}
+                    {m.ukjenteTall && " Svaret har tall appen ikke har kontrollert."}
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
+          {venter && <p className="text-sm text-text-secondary">Tenker …</p>}
+        </div>
+      )}
+
+      {!venter && valg.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {valg.map((v) => (
+            <button key={v} type="button" onClick={() => send(v)} className="knapp knapp-sekundær py-1.5 text-left text-xs">
+              {v}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(tekst);
+        }}
+      >
+        <input
+          aria-label="Skriv til assistenten"
+          className="felt min-w-0 flex-1"
+          placeholder="F.eks. «Hold fredag til internt»"
+          maxLength={600}
+          value={tekst}
+          onChange={(e) => setTekst(e.target.value)}
+        />
+        <button className="knapp knapp-primær" disabled={venter || !tekst.trim()}>
+          Spør
+        </button>
+      </form>
+      {feil && (
+        <p role="alert" className="mt-2 text-sm" style={{ color: "var(--status-critical)" }}>
+          {feil}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Planforslag({ konsulentId, plan, aktiv }: { konsulentId: string; plan: Plan; aktiv: boolean }) {
+  const router = useRouter();
+  const [status, setStatus] = useState<"klar" | "lagrer" | "lagret" | "avslått">("klar");
+  const [feil, setFeil] = useState("");
+  const sum = plan.linjer.reduce((s, l) => s + l.timer, 0);
+  const uker = [...new Set(plan.linjer.map((l) => l.ukenr))];
+
+  async function godkjenn() {
+    setStatus("lagrer");
+    setFeil("");
+    try {
+      const res = await fetch(`/api/consultants/${konsulentId}/assistent/godkjenn`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ linjer: plan.linjer.map(({ dato, prosjektId, timer }) => ({ dato, prosjektId, timer })) }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).feil);
+      setStatus("lagret");
+      router.refresh();
+    } catch (e) {
+      setStatus("klar");
+      setFeil((e instanceof Error && e.message) || "Kunne ikke legge inn planen.");
+    }
+  }
+
+  return (
+    <div className="mt-2 rounded-lg border border-surface-border bg-surface-card p-3">
+      <div className="font-semibold">
+        Forslag for uke {uker.join(" og ")} · {timer(sum)} t
+      </div>
+      <ul className="mt-1.5 space-y-1">
+        {plan.linjer.map((l) => (
+          <li key={`${l.dato}-${l.prosjektId}`} className="flex justify-between gap-3">
+            <span>
+              <span className="capitalize">{l.ukedag}</span> {Number(l.dato.slice(8))}.{Number(l.dato.slice(5, 7))}. {l.prosjekt}
+            </span>
+            <span className="shrink-0 tabular-nums">{timer(l.timer)} t</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-text-secondary">
+        Årsprognose: {tall(plan.prognoseFør * 100)} % → {tall(plan.prognoseEtter * 100)} %, regnet ut av appen.
+        {plan.justert && " Forslaget er tilpasset den ledige tiden din."}
+      </p>
+      {status === "lagret" && (
+        <p role="status" className="mt-2 flex flex-wrap items-center gap-1 font-medium">
+          <Ikon navn="sjekk" className="h-4 w-4" /> Lagt inn i planen.
+          <Link href={`/konsulent/${konsulentId}/planlegg`} className="lenke">
+            Se planleggeren
+          </Link>
+        </p>
+      )}
+      {status === "avslått" && <p className="mt-2 text-text-secondary">Ikke lagt inn.</p>}
+      {aktiv && (status === "klar" || status === "lagrer") && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" className="knapp knapp-primær py-1.5" disabled={status === "lagrer"} onClick={godkjenn}>
+            {status === "lagrer" ? "Legger inn …" : "Legg inn i planen"}
+          </button>
+          <button type="button" className="knapp knapp-sekundær py-1.5" disabled={status === "lagrer"} onClick={() => setStatus("avslått")}>
+            Nei takk
+          </button>
+        </div>
+      )}
+      {feil && (
+        <p role="alert" className="mt-2" style={{ color: "var(--status-critical)" }}>
+          {feil}
+        </p>
+      )}
+    </div>
+  );
+}

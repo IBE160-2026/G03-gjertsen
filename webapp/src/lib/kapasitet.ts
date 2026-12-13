@@ -211,6 +211,30 @@ export function projisertFaktureringsgrad(g: KapasitetGrunnlag, til: string): nu
   return tilgjengelige > 0 ? fakturerbart / tilgjengelige : 0;
 }
 
+export interface Årsstatus {
+  /** Faktureringsgraden ved årets slutt hvis dagens plan følges. */
+  årsprognose: number;
+  /** Fakturerbare timer som mangler på årsmålet når dagens plan er regnet med. */
+  manglerIÅr: number;
+  /** Hvor mange flere fakturerbare timer det er plass til før nyttår. */
+  romIÅr: number;
+  /** Årsmålet kan fortsatt nås hvis det er plass til timene som mangler. */
+  kanNåMålet: boolean;
+}
+
+/** Om årsmålet kan nås før nyttår. Brukes av både hintet og samtalen (FR-2, FR-27). */
+export function årsstatus(g: KapasitetGrunnlag): Årsstatus {
+  const år = g.idag.slice(0, 4);
+  const fravær = fraværPerDag(g.føringer);
+  const sum = (fra: string) => datoerIPeriode(fra, `${år}-12-31`).reduce((s, d) => s + tilgjengeligeTimerPåDag(d, fravær), 0);
+  const rund = (x: number) => Math.round(Math.max(0, x) * 10) / 10;
+
+  const årsprognose = projisertFaktureringsgrad(g, `${år}-12-31`);
+  const manglerIÅr = rund((g.mål - årsprognose) * sum(`${år}-01-01`));
+  const romIÅr = rund(sum(g.idag) - planlagtIPeriode(g, g.idag, `${år}-12-31`).fakturerbart);
+  return { årsprognose, manglerIÅr, romIÅr, kanNåMålet: manglerIÅr <= romIÅr };
+}
+
 /** Planlagte timer i [fra, til], fordelt på prosjekt. */
 export function planlagtIPeriode(
   g: KapasitetGrunnlag,

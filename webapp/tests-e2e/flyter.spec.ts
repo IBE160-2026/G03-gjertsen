@@ -101,6 +101,23 @@ test("FR-26: forslag på oversikten lar konsulenten si fra til nærmeste leder",
   await expect(page.getByText("Sendt til", { exact: false })).toBeVisible();
 });
 
+test("@mobil FR-27: konsulenten får hjelp til å strukturere uka, og godkjenner planen", async ({ page }, info) => {
+  // Egen konsulent per prosjekt, siden testene deler data.
+  const id = info.project.name === "mobil" ? "k16" : "k10";
+  await loggInn(page, id);
+  await page.getByRole("button", { name: "Hjelp meg å strukturere uka" }).click();
+  const samtale = page.getByRole("log", { name: "Samtale om uka" });
+  await expect(samtale.getByText(/^Forslag for uke/)).toBeVisible();
+  await expect(samtale.getByText("Regelbasert svar.")).toBeVisible();
+  await samtale.getByRole("button", { name: "Legg inn i planen" }).click();
+  await expect(samtale.getByText("Lagt inn i planen.")).toBeVisible();
+  const forBred = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(forBred).toBe(false);
+
+  await samtale.getByRole("link", { name: "Se planleggeren" }).click();
+  await expect(page).toHaveURL(/\/planlegg$/);
+});
+
 test("UJ-2: dra en blokk inn i dagsrammen og lagre dagen", async ({ page }) => {
   await loggInn(page, "k1");
   await page.goto("/konsulent/k1/dag?dato=2026-10-28");

@@ -76,6 +76,8 @@ export interface HintInput {
   /** Navn på et prosjekt det er naturlig å foreslå mer tid på (valgfritt). */
   prosjektNavn?: string;
   måned?: string;
+  /** false når årsmålet ikke kan nås før nyttår, selv med 100 % fakturerbar tid. */
+  kanNåMåletIÅr?: boolean;
 }
 
 /**
@@ -88,12 +90,21 @@ export function genererHint({
   gjenståendeVirkedager,
   prosjektNavn,
   måned,
+  kanNåMåletIÅr = true,
 }: HintInput): string {
   const månedTekst = måned ? ` i ${måned}` : "";
   if (etterslepTimer <= 0) {
     return `Du ligger på eller over årsmålet. Fortsett som planlagt${månedTekst}, og hold et øye med tempoet videre.`;
   }
   const rundetEtterslep = norsk(Math.round(etterslepTimer * 10) / 10);
+  // Årsmålet gjelder kalenderåret, så etterslepet kan ikke tas igjen neste år.
+  if (!kanNåMåletIÅr) {
+    const råd =
+      gjenståendeVirkedager > 0
+        ? `Hver fakturerbar time teller likevel, så planlegg den ledige tiden${månedTekst}.`
+        : "Målet starter på nytt 1. januar.";
+    return `Du ligger ${rundetEtterslep} timer bak årsmålet, og det er ikke nok arbeidstid igjen til å nå det i år. ${råd}`;
+  }
   if (gjenståendeVirkedager <= 0) {
     return `Du ligger ${rundetEtterslep} timer bak årsmålet, og det er ingen gjenstående virkedager å fordele det på${månedTekst}. Vurder å ta igjen etterslepet i påfølgende måned.`;
   }

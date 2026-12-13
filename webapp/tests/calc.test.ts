@@ -99,4 +99,12 @@ describe("genererHint", () => {
     expect(tekst).toContain("291");
     expect(tekst).toMatch(/måneder/);
   });
+
+  it("foreslår ikke å ta igjen etterslepet etter nyttår når årsmålet ikke kan nås", () => {
+    const tekst = genererHint({ etterslepTimer: 384, gjenståendeVirkedager: 13, måned: "resten av desember", kanNåMåletIÅr: false });
+    expect(tekst).toContain("384");
+    expect(tekst).toContain("ikke nok arbeidstid igjen til å nå det i år");
+    expect(tekst).not.toMatch(/måneder/);
+    expect(genererHint({ etterslepTimer: 384, gjenståendeVirkedager: 0, kanNåMåletIÅr: false })).toContain("1. januar");
+  });
 });

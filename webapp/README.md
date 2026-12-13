@@ -77,7 +77,7 @@ hvor du får nøklene er forklart i `.env.example`; kort oppsummert:
 
 | Variabel | Hva den gjør |
 |---|---|
-| `ANTHROPIC_API_KEY` | «Be AI om et friskere hint» omformulerer hintet med Claude (`claude-haiku-5-5`). Svar der et tall er endret forkastes, og malen brukes. |
+| `ANTHROPIC_API_KEY` | «Be AI om et friskere hint» omformulerer hintet med Claude (`claude-haiku-5-5`). Svar der et tall er endret forkastes, og malen brukes. Nøkkelen slår også på fri samtale i «Snakk om uka di»; uten den er svarene regelbaserte. Ikke legg nøkkelen på en offentlig side: appen har ingen passord, så hvem som helst kan bruke den opp. |
 | `CLOCKIFY_API_KEY` + `CLOCKIFY_KONSULENT_ID` | «Hent timer fra Clockify» under *Før timer* for den koblede konsulenten. |
 | `TRIPLETEX_CONSUMER_TOKEN` + `TRIPLETEX_EMPLOYEE_TOKEN` + `TRIPLETEX_KONSULENT_ID` | Henter timer fra Tripletex, og **skriver timer ført i appen til Tripletex** for den koblede konsulenten. |
 | `AS_OF_DATE` | «I dag» for beregningene. Tom = seed-dataens dato (2026-10-29). `idag` trengs for at nye timer fra integrasjonene skal telle med. |
@@ -133,6 +133,7 @@ E2E-testene bygger og starter appen selv (port 3210, egen datakatalog
 - **`src/lib/integrasjoner/`** — `clockify.ts`, `tripletex.ts` (klient + mapping), `konfig.ts` (hvilken konsulent hver integrasjon er koblet til) og `skriv.ts` (skriving til Tripletex). `src/lib/sync.ts` speiler hentede føringer inn i datalaget. En ny kilde (Harvest, Toggl, CSV …) legges til som en ny fil i `integrasjoner/` som gir samme `EksternFøring`-format.
 - **`src/lib/store.ts`** — datalaget: JSON-filer med mellomlager per fil, eller Supabase med `DATA_BACKEND=supabase` (`src/lib/lagring/supabase.ts`, lastes ved oppstart i `src/instrumentation.ts`).
 - **`src/lib/llm.ts`** — valgfri omformulering av hintet; malen brukes alltid som reserve.
+- **`src/lib/samtale.ts`** — reglene bak «Snakk om uka di» (FR-27): ukeforslag, kontroll av planforslag og svar uten nøkkel. **`samtaleLlm.ts`** er den valgfrie språkmodellen, som bare foreslår; konsulenten godkjenner.
 
 ## Testdata
 
