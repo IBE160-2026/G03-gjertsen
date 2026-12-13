@@ -18,3 +18,4 @@
 - [ ] 2026-12-13 [supabase-som-valgfritt-lager](991-2026-12-13-22-21-42-supabase-som-valgfritt-lager.md) — bytt databasepassordet til et som ikke er delt i chat, og oppdater det i Render og `webapp/.env.local`
 - [x] 2026-12-13 [samtale-om-uka](988-2026-12-13-23-33-12-samtale-om-uka.md) — det regelbaserte hintet foreslår å ta igjen etterslepet «over omtrent 4 måneder», også når årsmålet gjelder ut desember (`genererHint` i `webapp/src/lib/calc.ts`) (løst 2026-12-13: hintet sier ærlig fra når årsmålet ikke kan nås i år)
 - [ ] 2026-12-14 [ai-paa-offentlig-side](985-2026-12-14-00-01-12-ai-paa-offentlig-side.md) — legg `ANTHROPIC_API_KEY` inn i Render, kjør Manual Deploy og kontroller at chatten svarer med AI
+- [ ] 2026-12-14 [bunntekst-og-status](983-2026-12-14-00-35-16-bunntekst-og-status.md) — fyll ut [DINE ORD] i refleksjonsrapporten og lever i WISEflow innen 15.12.2026
