@@ -48,6 +48,27 @@ til, slik at en demo-sesjon aldri gjør git-treet skittent. Slett `data/runtime/
 for å starte på nytt. Endres filformatet (`skjemaVersjon` i `data/seed/meta.json`),
 flyttes en gammel runtime-kopi automatisk til `data/runtime-backup-<tid>/`.
 
+### Supabase i stedet for JSON-filer (valgfritt)
+
+Dataene kan lagres i en Supabase-database (PostgreSQL) i stedet for i
+`data/runtime/`:
+
+1. Lag et gratis prosjekt på <https://supabase.com>.
+2. Under **Connect → Connection String**, velg **Session pooler** og kopier
+   adressen. Legg den i `.env.local` som `SUPABASE_DB_URL`, med
+   databasepassordet i stedet for `[YOUR-PASSWORD]`.
+3. Kjør `npm run db:seed`. Det lager tabellene og fyller dem med testdataen
+   (kjøres det på nytt, tilbakestilles databasen til testdataen).
+4. Sett `DATA_BACKEND=supabase` i `.env.local` og start `npm run dev` på nytt.
+   Serverloggen viser «Data lastet fra Supabase».
+
+Hver samling (konsulenter, timeføringer osv.) er en tabell med én rad per
+objekt. Ved oppstart lastes alt inn i minnet, og hver endring lagres i
+Supabase med en gang i bakgrunnen. Endringer gjort direkte i databasen mens
+appen kjører, vises derfor først etter omstart. Tabellene har RLS slått på
+uten policyer, så de er stengt for Supabase sitt offentlige REST-API.
+Testene bruker alltid JSON-filene.
+
 ## API-nøkler (valgfrie)
 
 Appen trenger **ingen** nøkler. Integrasjonene slås på ved å kopiere
@@ -110,7 +131,7 @@ E2E-testene bygger og starter appen selv (port 3210, egen datakatalog
 - **`src/lib/validering.ts`**, **`dag.ts`** — regler for timeføring, planblokker og lagring av en hel dag.
 - **`src/lib/samarbeid.ts`** — meldinger, ledige prosjekter og bli-med-forespørsler.
 - **`src/lib/integrasjoner/`** — `clockify.ts`, `tripletex.ts` (klient + mapping), `konfig.ts` (hvilken konsulent hver integrasjon er koblet til) og `skriv.ts` (skriving til Tripletex). `src/lib/sync.ts` speiler hentede føringer inn i datalaget. En ny kilde (Harvest, Toggl, CSV …) legges til som en ny fil i `integrasjoner/` som gir samme `EksternFøring`-format.
-- **`src/lib/store.ts`** — enkelt fil-basert datalag (JSON) med mellomlager per fil.
+- **`src/lib/store.ts`** — datalaget: JSON-filer med mellomlager per fil, eller Supabase med `DATA_BACKEND=supabase` (`src/lib/lagring/supabase.ts`, lastes ved oppstart i `src/instrumentation.ts`).
 - **`src/lib/llm.ts`** — valgfri omformulering av hintet; malen brukes alltid som reserve.
 
 ## Testdata

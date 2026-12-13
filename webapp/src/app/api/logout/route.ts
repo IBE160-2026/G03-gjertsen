@@ -1,10 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { omdiriger } from "@/lib/omdiriger";
 import { BRUKER_COOKIE } from "@/lib/tilgang";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
-  const svar = NextResponse.redirect(new URL("/", req.url));
+export async function GET() {
+  const svar = omdiriger("/");
   svar.cookies.delete(BRUKER_COOKIE);
   return svar;
 }

@@ -10,12 +10,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "node scripts/generate-seed.mts",
+    "db:seed": "node scripts/supabase-seed.mts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@dnd-kit/core": "^6.3.1",
     "next": "^16.5.1",
+    "postgres": "^3.4.11",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

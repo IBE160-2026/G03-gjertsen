@@ -14,7 +14,7 @@ faktureringsmålet, planlegger ukene visuelt og fører dagen ved å dra blokker 
 porteføljeledere) ser avvik og ledig kapasitet og kan få folk over på prosjekter som trenger dem. Kravene står i PRD-en
 (`_bmad-output/planning-artifacts/prds/`).
 
-Appen er **én Next.js-applikasjon** (UI og API i samme prosess), med et fil-basert datalag og **simulert testdata**
+Appen er **én Next.js-applikasjon** (UI og API i samme prosess), med et fil-basert datalag (eller valgfritt **Supabase/PostgreSQL**) og **simulert testdata**
 (30 konsulenter, 2 porteføljeledere og 1 daglig leder, timelister for hele 2026).
 
 **Viktige prinsipper:**
@@ -40,13 +40,14 @@ Nettleser (desktop / mobil)
 │  Klientkomponenter (dnd-kit) │  /api/* route │
 │                              ▼  handlers     │
 │  src/lib: tilgang → domain/kapasitet/calc    │
-│           validering/dag → store (JSON)      │
+│           validering/dag → store             │
 └──────┬──────────────┬──────────────┬─────────┘
        ▼              ▼              ▼
  data/runtime/   Anthropic API   Clockify API      Tripletex API
  (JSON-filer)    (valgfri)       (valgfri, les)    (valgfri, les + skriv)
+  eller Supabase (PostgreSQL, valgfri)
        ▲
- data/seed/ (versjonskontrollert, kopieres ved første start)
+ data/seed/ (versjonskontrollert, kopieres ved første start / `npm run db:seed`)
 ```
 
 | Del | Rolle | Ekstern? |
@@ -54,6 +55,7 @@ Nettleser (desktop / mobil)
 | Next.js-app | Sider, API-ruter (`src/app/api/*`), tilgangssjekk, beregninger | nei (lokal prosess) |
 | `data/seed/` | Simulert testdata, generert av `npm run seed`, i git | nei |
 | `data/runtime/` | Kopi appen leser og skriver til, gitignorert | nei |
+| Supabase | Database i stedet for `data/runtime/` når `DATA_BACKEND=supabase` | ja, valgfri |
 | Anthropic (Claude) | Omformulerer hint («Be AI om et friskere hint») | ja, valgfri |
 | Clockify | Henter timer for én koblet konsulent | ja, valgfri |
 | Tripletex | Henter timer og skriver timer ført i appen, for én koblet konsulent | ja, valgfri |
@@ -77,8 +79,8 @@ Nettleser (desktop / mobil)
 | --- | --- |
 | Språk/runtime | **TypeScript 5** på **Node.js** ≥ 20.9 (testet med Node 26), pakkehåndtering **npm** (`package-lock.json`) |
 | Web-rammeverk | **Next.js 16** route handlers (`src/app/api/**/route.ts`), `force-dynamic` der data endres |
-| Datalag | Egen fil-basert «database» (`store.ts`): JSON-filer med mellomlager per fil (mtime). Funksjonene, ikke filformatet, er kontrakten mot resten av appen, så den kan byttes mot en ekte database |
-| Skjemaendringer | `skjemaVersjon` i `meta.json`. En eldre runtime-kopi flyttes til `data/runtime-backup-<tid>/` og erstattes |
+| Datalag | `store.ts`: standard er JSON-filer med mellomlager per fil (mtime). Med `DATA_BACKEND=supabase` lagres de samme dataene i **Supabase (PostgreSQL)** via driveren **`postgres`** (`lagring/supabase.ts`): én tabell per samling (`id`, `nr`, `data jsonb`), alt lastes inn i minnet ved oppstart (`src/instrumentation.ts`), og hver endring lagres straks i bakgrunnen som én transaksjon. Funksjonene, ikke lagringsformatet, er kontrakten mot resten av appen |
+| Skjemaendringer | `skjemaVersjon` i `meta.json`. En eldre runtime-kopi flyttes til `data/runtime-backup-<tid>/` og erstattes. Supabase-tabellene lages og fylles av `npm run db:seed` (`scripts/supabase-seed.mts`) |
 | Beregninger | Rene funksjoner: `calc.ts` (faktureringsgrad, varsel, hint), `kapasitet.ts` (tilgjengelig tid, planfordeling, prognose), `innsikt.ts` (måneder og trender), `calendar.ts` (virkedager, norske helligdager via påske-algoritmen) |
 | Validering | `validering.ts` og `dag.ts`: ikke føre fram i tid, bare inneværende år, maks per dag, lagring av en hel dag |
 | KI | **`@anthropic-ai/sdk`** mot **`claude-haiku-5-5`** (`llm.ts`): 8 s timeout, ingen retry, tallkontroll av svaret, regelbasert mal som reserve |
@@ -126,7 +128,7 @@ portefølje, ev. «ledig»), `TimeEntry` (`fakturerbar | internt | ferie | sykdo
 | --- | --- |
 | Lokal kjøring | `npm install` → `npm run dev` (<http://localhost:3000>). Ingen Docker, database eller kontoer trengs |
 | Produksjonsbygg | `npm run build` → `npm run start` |
-| Data | JSON-filer på disk (`data/runtime/`). Slett mappa for å starte på nytt fra seed |
+| Data | JSON-filer på disk (`data/runtime/`), slett mappa for å starte på nytt fra seed. Eller Supabase (gratis prosjekt, Session pooler-tilkobling): `npm run db:seed` tilbakestiller til seed. Tabellene har RLS på uten policyer, så Supabase sitt offentlige REST-API når dem ikke |
 | E2E-miljø | Playwright bygger og starter appen selv på port 3210 med egen datakatalog (`data/e2e-runtime/`) og tomme nøkler |
 | Kvalitet | `npm run test`, `npm run test:e2e`, `npm run lint` (ESLint 9 + `eslint-config-next`), `tsc --noEmit` |
 | Versjonskontroll | GitHub. Hver arbeidsøkt dokumenteres i `.logs/<bruker>/` (sesjonslogg-skillen), åpne punkter i `issues.md` |
@@ -169,6 +171,8 @@ Start `npm run dev` på nytt etter endringer. Appen bruker **ingen** `NEXT_PUBLI
 | --- | --- | --- |
 | `AS_OF_DATE` | 🟡 ⚪ | «I dag». Tom = seed-dataens dato (2026-10-29), `idag` = dagens dato, eller en ISO-dato |
 | `DATA_SEED_DIR` / `DATA_RUNTIME_DIR` | 🟡 ⚪ | Overstyrer datakatalogene (brukes av testene) |
+| `DATA_BACKEND` | 🟡 ⚪ | Tom = JSON-filer, `supabase` = Supabase |
+| `SUPABASE_DB_URL` | 🔴 ⚪ | Supabase → Connect → Connection String → Session pooler, med databasepassordet. Brukes av appen og `npm run db:seed` |
 
 ---
 
@@ -181,6 +185,7 @@ Start `npm run dev` på nytt etter endringer. Appen bruker **ingen** `NEXT_PUBLI
 | 3 | **Anthropic Console** | omformulering av hint | valgfritt |
 | 4 | **Clockify** (gratis) | hente timer | valgfritt |
 | 5 | **Tripletex testkonto** | hente og skrive timer. Prosjektene må finnes i Tripletex med samme navn som i appen | valgfritt |
+| 6 | **Supabase** (gratis) | database i stedet for JSON-filer | valgfritt |
 
 Minimum for en fungerende demo: **ingen** nøkler. `npm install && npm run dev`.
 
@@ -195,8 +200,8 @@ Minimum for en fungerende demo: **ingen** nøkler. `npm install && npm run dev`.
 4. Sett `AS_OF_DATE=idag` når ekte timer hentes, ellers teller de ikke med.
 5. **Før ekte bruk (ikke gjort i kursforsøket):**
    - Bytt testbruker-innloggingen mot ekte autentisering (f.eks. SSO/OIDC mot selskapets identitetsleverandør).
-   - Bytt `store.ts` mot en ekte database (f.eks. PostgreSQL). Grensesnittet er laget for det, men samtidig skriving
-     fra flere brukere håndteres ikke av JSON-filene.
+   - Gjør Supabase til eneste lager og `store.ts` asynkron, slik at hver forespørsel leser fra databasen. I dag holder
+     appen en kopi i minnet, som bare fungerer med én server, og samtidig skriving fra flere brukere håndteres ikke.
    - Én koblet konsulent per nøkkel må erstattes av OAuth eller nøkkel per bruker for Clockify og Tripletex.
    - Velg hosting (f.eks. en Node-plattform eller container) og legg hemmeligheter i plattformens secret store.
    - Synkroniser prosjektlista mot Tripletex (i dag må et prosjekt finnes med samme navn der før timer kan skrives til det).

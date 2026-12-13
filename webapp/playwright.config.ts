@@ -28,6 +28,7 @@ export default defineConfig({
     timeout: 240_000,
     reuseExistingServer: false,
     env: {
+      DATA_BACKEND: "",
       DATA_RUNTIME_DIR: "data/e2e-runtime",
       AS_OF_DATE: "",
       CLOCKIFY_API_KEY: "",

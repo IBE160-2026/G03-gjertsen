@@ -5,10 +5,10 @@
 // gjør git-treet skittent og en fersk klone alltid starter fra samme
 // utgangspunkt. Se brief.md, Scope -> "hvor testdata og hemmeligheter skal ligge".
 //
-// Dette er bevisst en enkel fil-basert "database" for et kurs-forsøk — datalaget
-// er skrevet slik at funksjonene under (ikke filformatet) er det resten av
-// appen er avhengig av, så det kan byttes til en ekte database senere uten
-// redesign av UI/kalkulasjonslaget.
+// Standard er en enkel fil-basert "database" for et kurs-forsøk. Resten av
+// appen er bare avhengig av funksjonene under, ikke av filformatet, så med
+// DATA_BACKEND=supabase lagres de samme dataene i Supabase (PostgreSQL) i
+// stedet — se lagring/supabase.ts.
 
 import {
   copyFileSync,
@@ -21,6 +21,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { erGyldigISODato, tilISODato } from "./calendar";
+import * as supabase from "./lagring/supabase";
 import type {
   BliMedForespørsel,
   Consultant,
@@ -103,6 +104,7 @@ function sikreRuntimeInitialisert(): void {
 const cache = new Map<string, { mtimeMs: number; data: unknown }>();
 
 function lesJSON<T>(fil: Fil): T {
+  if (supabase.brukerSupabase()) return supabase.les(fil) as T;
   sikreRuntimeInitialisert();
   const sti = join(runtimeDir(), fil);
   const { mtimeMs } = statSync(sti);
@@ -114,6 +116,7 @@ function lesJSON<T>(fil: Fil): T {
 }
 
 function skrivJSON<T>(fil: Fil, data: T): void {
+  if (supabase.brukerSupabase()) return supabase.skriv(fil, data);
   sikreRuntimeInitialisert();
   const sti = join(runtimeDir(), fil);
   writeFileSync(sti, JSON.stringify(data, null, 2));

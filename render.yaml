@@ -1,0 +1,25 @@
+# Offentlig utgave av appen på Render (https://render.com). Dataene ligger i Supabase.
+# Appen holder dataene i minnet, så den må kjøre som nøyaktig én server.
+# Nøkler til Clockify, Tripletex og Anthropic er utelatt med vilje: appen har
+# ingen passord, så alle med lenken kunne ellers brukt dem.
+services:
+  - type: web
+    name: faktureringsassistent
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: webapp
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATA_BACKEND
+        value: supabase
+      - key: AS_OF_DATE
+        value: idag
+      - key: SUPABASE_DB_URL
+        sync: false # limes inn i Render, skal aldri stå i git
