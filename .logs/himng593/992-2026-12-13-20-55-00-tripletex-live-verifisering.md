@@ -17,7 +17,7 @@ Brukeren delte consumer token og employee token for en Tripletex-testkonto. Mål
 - **Endring/sletting:** dagen endret til 5 t fakturerbart uten internt → Tripletex hadde nøyaktig én føring (5 t). Den gamle ble slettet og en ny opprettet, og den interne ble slettet.
 - **Henting (FR-22):** en føring på 3 t lagt inn direkte i Tripletex 10.12. ble hentet inn som `kilde: tripletex` på p7 (matchet på navn). Andre henting ga `nye: 0`, og føringen appen selv hadde skrevet ble ikke duplisert.
 - Opprydding: testføringene er slettet i Tripletex (0 igjen), testserveren er stoppet og `data/live-test-runtime` er slettet.
-- Dokumentasjon: status i `webapp/README.md` og `architecture/technology-faktureringsassistent.md` er oppdatert. Endringene er ikke committet.
+- Dokumentasjon: status i `webapp/README.md` og `architecture/technology-faktureringsassistent.md` er oppdatert, committet som `4c52b35` og pushet til `origin/main`.
 - Lukker det åpne punktet om Tripletex-testkonto fra [prd-planlegging-innsikt-integrasjoner](996-2026-12-09-21-30-00-prd-planlegging-innsikt-integrasjoner.md).
 - Observasjon: appens 7 andre prosjekter finnes ikke i Tripletex. Fakturerbare timer på dem blir «ikke sendt» med begrunnelse, slik det er designet (dokumentert under «veien mot produksjon»).
 
