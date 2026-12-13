@@ -219,9 +219,16 @@ export function settProsjektÅpent(prosjektId: string, åpen: Project["åpen"] |
 
 // --- Timeføringer ---
 
+/**
+ * Førte timer fram til og med «i dag» (hentAsOfDate). Seed-dataen dekker hele
+ * året, så føringer etter «i dag» finnes i fila, men er ikke ført ennå sett
+ * fra appen — de skjules her og dukker opp når datoen er nådd.
+ */
 export function hentTimeføringer(konsulentId?: string): TimeEntry[] {
-  const alle = lesJSON<TimeEntry[]>("timesheets.json");
-  return konsulentId ? alle.filter((e) => e.konsulentId === konsulentId) : alle;
+  const idag = hentAsOfDate();
+  return lesJSON<TimeEntry[]>("timesheets.json").filter(
+    (e) => e.dato <= idag && (!konsulentId || e.konsulentId === konsulentId),
+  );
 }
 
 export function leggTilTimeføring(entry: Omit<TimeEntry, "id">): TimeEntry {

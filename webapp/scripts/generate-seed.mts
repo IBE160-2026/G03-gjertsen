@@ -30,6 +30,7 @@ const OUT_DIR = join(__dirname, "..", "data", "seed");
 export const AS_OF_DATE = "2026-10-29";
 const YEAR = 2026;
 const YEAR_START = `${YEAR}-01-01`;
+const YEAR_END = `${YEAR}-12-31`;
 
 // --- Seedet RNG (mulberry32) for reproduserbar, men variert, testdata ---
 function mulberry32(seed: number) {
@@ -132,6 +133,7 @@ interface KonsulentProfil {
   biprosjekt: Project | null;
   feriedager: Set<string>;
   sykedager: Set<string>;
+  antallFeriedagerIÅr: number;
 }
 
 const ANTALL_KONSULENTER = 30;
@@ -182,6 +184,7 @@ for (let i = 1; i <= ANTALL_KONSULENTER; i++) {
     biprosjekt,
     feriedager,
     sykedager,
+    antallFeriedagerIÅr,
   });
 }
 
@@ -248,6 +251,58 @@ for (const profil of konsulenter) {
   }
 }
 
+// --- Timeføringer for resten av året (etter AS_OF_DATE t.o.m. 31.12) ---
+// Seed-dataen dekker hele 2026, slik at AS_OF_DATE=idag (eller en senere fast
+// dato) har komplette timer fram til «i dag». Føringer etter gjeldende «i dag»
+// skjules av datalaget (store.ts: hentTimeføringer). Egen RNG, så alt fram til
+// AS_OF_DATE — og dermed demoen og testene — er identisk med før.
+const rngResten = mulberry32(2026);
+const VIRKEDAGER_RESTEN = alleDatoerIPeriode(leggTilEnDag(AS_OF_DATE), YEAR_END).filter(
+  (d) => erVirkedag(d) && !HELLIGDAGER_2026.has(tilISO(d)),
+);
+function leggTilEnDag(iso: string): string {
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + 1);
+  return tilISO(d);
+}
+for (const profil of konsulenter) {
+  const { consultant, fakturerbarAndel, hovedprosjekt, biprosjekt } = profil;
+  // Resten av årets ferie: de fleste tar ut det som gjenstår i romjula og
+  // et par dager i november/desember; i tillegg 0–2 sykedager.
+  const gjenståendeFerie = Math.max(0, profil.antallFeriedagerIÅr - profil.feriedager.size);
+  const romjul = VIRKEDAGER_RESTEN.filter((d) => tilISO(d) >= `${YEAR}-12-21`);
+  const tidligere = VIRKEDAGER_RESTEN.filter((d) => tilISO(d) < `${YEAR}-12-21`);
+  const ferie = new Set<string>();
+  for (const d of romjul.slice(0, gjenståendeFerie)) ferie.add(tilISO(d));
+  for (let k = ferie.size; k < gjenståendeFerie && tidligere.length > 0; k++) {
+    ferie.add(tilISO(tidligere.splice(Math.floor(rngResten() * tidligere.length), 1)[0]));
+  }
+  const syk = new Set<string>();
+  const antallSyk = Math.floor(rngResten() * 3);
+  for (let k = 0; k < antallSyk && tidligere.length > 0; k++) {
+    syk.add(tilISO(tidligere.splice(Math.floor(rngResten() * tidligere.length), 1)[0]));
+  }
+
+  for (const dato of VIRKEDAGER_RESTEN) {
+    const iso = tilISO(dato);
+    const fravær = ferie.has(iso) ? "ferie" : syk.has(iso) ? "sykdom" : null;
+    if (fravær) {
+      timeEntries.push({ id: `e${entryId++}`, konsulentId: consultant.id, dato: iso, prosjektId: null, timer: STANDARD_ARBEIDSDAG_TIMER, type: fravær });
+      continue;
+    }
+    const andelIDag = Math.min(1, Math.max(0, fakturerbarAndel + (rngResten() - 0.5) * 0.2));
+    const fakturerbareTimer = Math.round(STANDARD_ARBEIDSDAG_TIMER * andelIDag * 2) / 2;
+    const internTimer = Math.round((STANDARD_ARBEIDSDAG_TIMER - fakturerbareTimer) * 2) / 2;
+    if (fakturerbareTimer > 0) {
+      const brukBiprosjekt = biprosjekt && rngResten() < 0.3;
+      timeEntries.push({ id: `e${entryId++}`, konsulentId: consultant.id, dato: iso, prosjektId: brukBiprosjekt ? biprosjekt!.id : hovedprosjekt.id, timer: fakturerbareTimer, type: "fakturerbar" });
+    }
+    if (internTimer > 0) {
+      timeEntries.push({ id: `e${entryId++}`, konsulentId: consultant.id, dato: iso, prosjektId: null, timer: internTimer, type: "internt" });
+    }
+  }
+}
+
 // --- Planblokker (PRD FR-4) fra i dag og ut desember ---
 // Ukeblokker: hovedprosjektet med konsulentens planlagte andel, resten
 // internt. Ulik planleggingshorisont gir et realistisk bilde: de fleste har
@@ -303,7 +358,7 @@ const meldinger: Melding[] = [
 // --- Skriv ut ---
 // Øk SKJEMA_VERSJON når filformatet endres: appen erstatter da en gammel
 // runtime-kopi automatisk (se store.ts).
-const SKJEMA_VERSJON = 2;
+const SKJEMA_VERSJON = 3; // 3: timeføringer for hele året
 mkdirSync(OUT_DIR, { recursive: true });
 rmSync(join(OUT_DIR, "plans.json"), { force: true });
 const skriv = (fil: string, data: unknown) => writeFileSync(join(OUT_DIR, fil), JSON.stringify(data, null, 2));

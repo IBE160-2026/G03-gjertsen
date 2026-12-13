@@ -43,6 +43,7 @@ yarn-error.log*
 /data/runtime/
 /data/runtime-backup-*/
 /data/e2e-runtime/
+/data/e2e-runtime-backup-*/
 /test-results/
 /playwright-report/
 

@@ -113,7 +113,8 @@ E2E-testene bygger og starter appen selv (port 3210, egen datakatalog
 ## Testdata
 
 `npm run seed` regenererer `data/seed/*.json` med seedet RNG (reproduserbart):
-30 konsulenter med timelister for 2026 fram til 29. oktober, porteføljer,
+30 konsulenter med timelister for hele 2026 (føringer etter «i dag» skjules
+til datoen er nådd, så `AS_OF_DATE=idag` gir komplette tall), porteføljer,
 planblokker fra i dag og ut november/starten av desember (med noen bevisst
 tomme uker), to ledige prosjekter og et par meldinger. Alle personer og tall er
 oppdiktet.

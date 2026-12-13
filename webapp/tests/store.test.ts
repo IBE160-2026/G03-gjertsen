@@ -101,7 +101,17 @@ describe("synkroniserEksterneTimeføringer", () => {
     synkroniserEksterneTimeføringer("k2", "clockify", "2026-01-01", "2026-12-31", [ekstern("c1", "2026-11-15", 2)]);
     const r = synkroniserEksterneTimeføringer("k1", "clockify", "2026-01-01", "2026-10-29", []);
     expect(r.slettede).toBe(0);
+    vi.stubEnv("AS_OF_DATE", "2026-12-31");
     expect(hentTimeføringer("k2")).toHaveLength(1);
+  });
+});
+
+describe("hentTimeføringer", () => {
+  it("skjuler føringer etter «i dag» til datoen er nådd", () => {
+    seed([MANUELL, { ...MANUELL, id: "e2", dato: "2026-11-15" }]);
+    expect(hentTimeføringer("k1").map((e) => e.id)).toEqual([MANUELL.id]);
+    vi.stubEnv("AS_OF_DATE", "2026-11-15");
+    expect(hentTimeføringer("k1")).toHaveLength(2);
   });
 });
 
