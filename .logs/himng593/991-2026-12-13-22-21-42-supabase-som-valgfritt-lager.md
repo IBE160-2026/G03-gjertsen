@@ -61,3 +61,22 @@ Brukeren ville ha appen offentlig tilgjengelig på nett.
 
 ### Åpne punkter
 - Deploy til Render gjenstår: koble repoet til Render, lim inn `SUPABASE_DB_URL` og test den offentlige adressen.
+
+## 2026-12-13 kl. 22:40 — HiMNg593 (offentlig utgave, i drift)
+
+### Oppgave
+Publisere appen på Render og kontrollere den offentlige adressen.
+
+### Plan
+- Brukeren opprettet en Web Service i Render fra det offentlige repoet; innstillingene er lagt inn for hånd med samme verdier som i `render.yaml`.
+- Teste innlogging, tilgang, lesing og skriving mot den offentlige adressen.
+
+### Resultat
+- Appen kjører på <https://g03-gjertsen.onrender.com/> fra commit `ffc8a0e`, med data i Supabase.
+- Innlogging som konsulent, daglig leder og porteføljeleder virker, og en konsulent sendes bort fra ledersider.
+- En test-timeføring ble lagret via den offentlige adressen, gjenfunnet i Supabase og slettet igjen. Antallet timeføringer er uendret (13 897).
+- Databasepassordet er byttet, og `webapp/.env.local` er oppdatert. Det nye passordet er også delt i chatten.
+- Løste det åpne punktet om deploy til Render.
+
+### Åpne punkter
+- Bytt databasepassordet til et som ikke er delt i chat, og oppdater det i Render og `webapp/.env.local`.
