@@ -13,11 +13,7 @@ export function HintKort({ hint }: { hint: string }) {
   async function friskHint() {
     setLaster(true);
     try {
-      const res = await fetch("/api/hint/rephrase", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ tekst: hint }),
-      });
+      const res = await fetch("/api/hint/rephrase", { method: "POST" });
       const data = await res.json();
       setTekst(data.tekst ?? hint);
       setKilde(data.kilde ?? "mal");

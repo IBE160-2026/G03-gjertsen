@@ -59,28 +59,50 @@ function leggTilDager(d: Date, dager: number): Date {
   return kopi;
 }
 
-/**
- * Norske helligdager (bevegelige + fastsatte) for et gitt år, som et sett
- * av ISO-datoer. Dekker de helligdagene som faller på en virkedag og
- * dermed påvirker tilgjengelige arbeidstimer.
- */
-export function norskeHelligdager(year: number): Set<string> {
+export interface Merkedag {
+  navn: string;
+  /**
+   * true for røde dager. Julaften og nyttårsaften er ikke røde, så de teller
+   * som arbeidstid i beregningene — men mange har fri, så forslag unngår dem.
+   */
+  rød: boolean;
+}
+
+/** Norske røde dager (bevegelige + fastsatte), julaften og nyttårsaften for et gitt år. */
+export function norskeMerkedager(year: number): Map<string, Merkedag> {
   const påske = beregnFørstePåskedag(year);
-  const datoer: Date[] = [
-    lagDato(year, 0, 1), // 1. januar
-    leggTilDager(påske, -3), // Skjærtorsdag
-    leggTilDager(påske, -2), // Langfredag
-    påske, // 1. påskedag
-    leggTilDager(påske, 1), // 2. påskedag
-    lagDato(year, 4, 1), // 1. mai
-    leggTilDager(påske, 39), // Kristi himmelfartsdag
-    lagDato(year, 4, 17), // 17. mai
-    leggTilDager(påske, 49), // 1. pinsedag
-    leggTilDager(påske, 50), // 2. pinsedag
-    lagDato(year, 11, 25), // 1. juledag
-    lagDato(year, 11, 26), // 2. juledag
+  const røde: [Date, string][] = [
+    [lagDato(year, 0, 1), "1. nyttårsdag"],
+    [leggTilDager(påske, -3), "Skjærtorsdag"],
+    [leggTilDager(påske, -2), "Langfredag"],
+    [påske, "1. påskedag"],
+    [leggTilDager(påske, 1), "2. påskedag"],
+    [lagDato(year, 4, 1), "1. mai"],
+    [leggTilDager(påske, 39), "Kristi himmelfartsdag"],
+    [lagDato(year, 4, 17), "17. mai"],
+    [leggTilDager(påske, 49), "1. pinsedag"],
+    [leggTilDager(påske, 50), "2. pinsedag"],
+    [lagDato(year, 11, 25), "1. juledag"],
+    [lagDato(year, 11, 26), "2. juledag"],
   ];
-  return new Set(datoer.map(tilISODato));
+  return new Map<string, Merkedag>([
+    ...røde.map(([d, navn]) => [tilISODato(d), { navn, rød: true }] as const),
+    [`${year}-12-24`, { navn: "Julaften", rød: false }],
+    [`${year}-12-31`, { navn: "Nyttårsaften", rød: false }],
+  ]);
+}
+
+const merkedagCache = new Map<number, Map<string, Merkedag>>();
+/** Rød dag, julaften eller nyttårsaften på datoen, ellers undefined. */
+export function merkedag(iso: string): Merkedag | undefined {
+  const år = Number(iso.slice(0, 4));
+  if (!merkedagCache.has(år)) merkedagCache.set(år, norskeMerkedager(år));
+  return merkedagCache.get(år)!.get(iso);
+}
+
+/** De røde dagene i et år, som et sett av ISO-datoer. De gir ingen arbeidstid. */
+export function norskeHelligdager(year: number): Set<string> {
+  return new Set([...norskeMerkedager(year)].filter(([, m]) => m.rød).map(([dato]) => dato));
 }
 
 /** true for mandag–fredag. */

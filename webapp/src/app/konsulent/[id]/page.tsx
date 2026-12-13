@@ -9,7 +9,7 @@ import { SpørOmHint } from "@/components/SporOmHint";
 import { StatusBadge } from "@/components/StatusBadge";
 import { UkeHistorikk } from "@/components/UkeHistorikk";
 import { UtilizationMeter } from "@/components/UtilizationMeter";
-import { leggTilDagerISO } from "@/lib/calendar";
+import { leggTilDagerISO, merkedag } from "@/lib/calendar";
 import { beregnSnapshot, lagKapasitetGrunnlag } from "@/lib/domain";
 import { tall, timer } from "@/lib/format";
 import { lagForslag } from "@/lib/handlinger";
@@ -155,6 +155,14 @@ export default async function KonsulentOversikt({ params }: PageProps<"/konsulen
                     ) : (
                       <div className="text-text-secondary">{u.tilgjengeligeFramover > 0 ? "✓ Fullt planlagt" : "Ingen arbeidstid"}</div>
                     )}
+                    {[0, 1, 2, 3, 4].map((n) => {
+                      const m = merkedag(leggTilDagerISO(u.mandag, n));
+                      return m && (
+                        <div key={n} className="text-xs text-text-secondary">
+                          {m.navn}
+                        </div>
+                      );
+                    })}
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-progress-track" aria-hidden="true">
                       <div className="h-full rounded-full bg-progress-fill" style={{ width: `${andel * 100}%` }} />
                     </div>

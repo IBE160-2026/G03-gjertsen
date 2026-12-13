@@ -22,7 +22,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { leggTilDagerISO } from "@/lib/calendar";
+import { leggTilDagerISO, merkedag, type Merkedag } from "@/lib/calendar";
 import { prosjektFarge } from "@/lib/farger";
 import {
   fordelPlanblokker,
@@ -423,6 +423,10 @@ function UkeKort(p: UkeKortProps) {
         <h3 className="font-medium">
           Uke {uke.ukenr} <span className="font-normal text-text-secondary">· {ukeEtikett(uke.mandag)}</span>
           {uke.tid === "nå" && <span className="ml-2 text-xs text-text-secondary">(denne uka, fra i dag)</span>}
+          {dager.map((d) => {
+            const m = merkedag(d);
+            return m && <MerkedagTekst key={d} dag={m} className="ml-2 font-normal" />;
+          })}
         </h3>
         <div className="text-sm">
           <UkeStatusTekst uke={uke} />
@@ -502,6 +506,7 @@ function DagCelle(p: {
   });
   const drar = useDndContext().active !== null;
   const ledig = Math.max(0, p.tilgjengelig - p.planlagt);
+  const dag = merkedag(p.dato);
   return (
     <div
       ref={setNodeRef}
@@ -518,9 +523,10 @@ function DagCelle(p: {
           {p.ukedag} {Number(p.dato.slice(8))}.
         </span>
         <span className="font-normal text-text-secondary">
-          {passert ? "passert" : p.tilgjengelig === 0 ? "fri" : ledig > 0 ? `${fmt(ledig)} t ledig` : "✓"}
+          {passert ? "passert" : p.tilgjengelig === 0 ? (dag?.rød ? "" : "fri") : ledig > 0 ? `${fmt(ledig)} t ledig` : "✓"}
         </span>
       </div>
+      {dag && <MerkedagTekst dag={dag} />}
       <div className="flex flex-col gap-1">
         {p.blokker.map((b) => (
           <BlokkChip key={b.id} blokk={b} navn={p.navn(b.prosjektId)} farge={prosjektFarge(b.prosjektId, p.prosjekter)} endre={p.endre} slett={p.slett} kompakt />
@@ -762,12 +768,14 @@ function UkeKalender(p: {
             {dager.map((d, n) => {
               const tilgj = tilgjengeligeTimerPåDag(d, p.fravær);
               const fri = Math.max(0, tilgj - planlagtPerDag[n]);
+              const dag = merkedag(d);
               return (
                 <div key={d} className={`border-l border-surface-border px-2 py-2 ${d === p.idag ? "bg-brand-soft" : ""}`}>
                   <div className="text-xs font-medium text-text-secondary">{DAGNAVN[n]}</div>
                   <div className={`text-lg font-semibold ${d === p.idag ? "text-brand-tekst" : ""}`}>{Number(d.slice(8))}.</div>
+                  {dag && <MerkedagTekst dag={dag} />}
                   <div className="text-xs" style={{ color: d >= p.idag && fri > 0 ? "var(--status-critical)" : "var(--text-secondary)" }}>
-                    {d < p.idag ? "passert" : tilgj === 0 ? "fri" : fri > 0 ? `${fmt(fri)} t ledig` : "✓ full"}
+                    {d < p.idag ? "passert" : tilgj === 0 ? (dag?.rød ? "rød dag" : "fri") : fri > 0 ? `${fmt(fri)} t ledig` : "✓ full"}
                   </div>
                 </div>
               );
@@ -923,7 +931,7 @@ function DagKolonne(p: {
           {fri >= 1 && <span className={drar ? "font-semibold" : "font-normal text-text-secondary"}>{drar ? "Slipp her" : "Dra et prosjekt hit"}</span>}
         </div>
       )}
-      {!kanPlanlegges && <div className="absolute inset-x-0 top-2 text-center text-[11px] text-text-secondary">{passert ? "Passert" : "Fri"}</div>}
+      {!kanPlanlegges && <div className="absolute inset-x-0 top-2 text-center text-[11px] text-text-secondary">{passert ? "Passert" : (merkedag(p.dato)?.navn ?? "Fri")}</div>}
     </div>
   );
 }
@@ -1012,6 +1020,15 @@ function KalenderBlokk(p: {
         <button onClick={() => p.endre(p.blokk.id, { timer: Math.max(0.5, p.blokk.timer - 0.5) })}>Trekk fra en halvtime på {p.navn}</button>
       </span>
     </div>
+  );
+}
+
+/** Navnet på en rød dag (i rødt), julaften eller nyttårsaften. */
+function MerkedagTekst({ dag, className = "" }: { dag: Merkedag; className?: string }) {
+  return (
+    <span className={`text-xs font-medium ${className}`} style={{ color: dag.rød ? "var(--status-critical)" : "var(--brand-tekst)" }}>
+      {dag.navn}
+    </span>
   );
 }
 

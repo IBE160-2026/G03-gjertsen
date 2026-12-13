@@ -146,7 +146,7 @@ Start `npm run dev` på nytt etter endringer. Appen bruker **ingen** `NEXT_PUBLI
 
 | Variabel | Type | Hvor får du den | Merknad |
 | --- | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | 🔴 ⚪ | console.anthropic.com → API Keys | Tom = knappen bruker regelbasert mal. Modell `claude-haiku-5-5` er satt i koden |
+| `ANTHROPIC_API_KEY` | 🔴 ⚪ | console.anthropic.com → API Keys | Tom = regelbaserte svar. Tak på 300 kall per dag (`AI_MAKS_PER_DAG`). Modell `claude-haiku-5-5` er satt i koden |
 
 ### 6.2 Clockify (henter timer)
 

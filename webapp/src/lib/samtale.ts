@@ -2,7 +2,7 @@
 // et regelbasert ukeforslag, og kontrollen av alle planforslag — også de som
 // kommer fra språkmodellen. Rene funksjoner uten datalag og nettverk.
 
-import { leggTilDagerISO } from "./calendar";
+import { leggTilDagerISO, merkedag, STANDARD_ARBEIDSDAG_TIMER } from "./calendar";
 import { timer as t, tall } from "./format";
 import {
   datoerIPeriode,
@@ -21,6 +21,7 @@ import type { PlanBlokk, Project, UtilizationSnapshot } from "./types";
 
 /** Samtalen kan planlegge i de fire ukene oversikten viser. */
 const ANTALL_UKER = 4;
+const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
 const UKEDAGER = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"];
 
 export interface PlanLinje {
@@ -37,6 +38,26 @@ export interface SamtaleDag {
   planlagt: { prosjektId: string; navn: string; timer: number }[];
   /** Timer uten plan, rundet ned til nærmeste halvtime. */
   ledig: number;
+  /** Julaften eller nyttårsaften: arbeidstid, men forslag holder dagen fri. */
+  merkedag?: string;
+}
+
+/** En måned framover: hva som er mulig, og hva målet krever. */
+export interface SamtaleMåned {
+  navn: string;
+  /** Arbeidsdager fra og med i dag, uten helg, røde dager og fravær. */
+  arbeidsdager: number;
+  timer: number;
+  /** Fakturerbare timer som svarer til målet denne måneden. */
+  målTimer: number;
+  planlagtFakturerbart: number;
+}
+
+export interface LedigProsjekt {
+  id: string;
+  navn: string;
+  timerPerUke: number;
+  notat?: string;
 }
 
 export interface SamtaleProsjekt {
@@ -56,7 +77,15 @@ export interface SamtaleGrunnlag extends Årsstatus {
   /** Prosjektene konsulenten kan planlegge på i samtalen. */
   prosjekter: SamtaleProsjekt[];
   /** Ledige prosjekter konsulenten må be om å bli med på først (FR-18). */
-  ledigeProsjekter: { navn: string; timerPerUke: number }[];
+  ledigeProsjekter: LedigProsjekt[];
+  /** Fakturerbare timer per arbeidsdag siste 90 dager: det som er realistisk. */
+  vanligPerDag: number;
+  /** Faktureringsgraden ved nyttår hvis ledig tid fylles i vanlig tempo. */
+  realistiskPrognose: number;
+  /** Røde dager, julaften og nyttårsaften på hverdager i ukene samtalen dekker. */
+  merkedager: { dato: string; ukenr: number; ukedag: string; navn: string; rød: boolean }[];
+  /** Inneværende måned og de to neste. */
+  måneder: SamtaleMåned[];
 }
 
 export function lagSamtaleGrunnlag(
@@ -78,7 +107,8 @@ export function lagSamtaleGrunnlag(
       {
         dato,
         ukenr: ukenummer(dato),
-        ukedag: UKEDAGER[(new Date(`${dato}T00:00:00`).getDay() + 6) % 7],
+        ukedag: ukedagFor(dato),
+        merkedag: merkedag(dato)?.navn,
         tilgjengelig,
         planlagt: blokker.map((p) => ({ prosjektId: p.prosjektId, navn: g.prosjekter.get(p.prosjektId)?.navn ?? p.prosjektId, timer: rund(p.timer) })),
         ledig: halvtimerNed(tilgjengelig - opptatt),
@@ -88,44 +118,97 @@ export function lagSamtaleGrunnlag(
 
   const fra90 = leggTilDagerISO(g.idag, -90);
   const timerPerProsjekt = new Map<string, number>();
+  let fakturert90 = 0;
   for (const e of g.føringer) {
+    if (e.type === "fakturerbar" && e.dato >= fra90 && e.dato < g.idag) fakturert90 += e.timer;
     if (e.prosjektId && e.dato >= fra90 && e.dato <= g.idag) {
       timerPerProsjekt.set(e.prosjektId, (timerPerProsjekt.get(e.prosjektId) ?? 0) + e.timer);
     }
   }
+
+  const tilgjengelig = (datoer: string[]) => datoer.reduce((x, d) => x + tilgjengeligeTimerPåDag(d, fravær), 0);
+  const tilgjengelig90 = tilgjengelig(datoerIPeriode(fra90, leggTilDagerISO(g.idag, -1)));
+  const andel = tilgjengelig90 > 0 ? fakturert90 / tilgjengelig90 : g.mål;
+  const vanligPerDag = Math.min(STANDARD_ARBEIDSDAG_TIMER, Math.max(0.5, halvtimer(andel * STANDARD_ARBEIDSDAG_TIMER)));
+
+  const fakturerbartPlanlagt = (dato: string) =>
+    (plan.get(dato) ?? []).filter((p) => g.prosjekter.get(p.prosjektId)?.fakturerbar).reduce((x, p) => x + p.timer, 0);
+  const år = g.idag.slice(0, 4);
+  const status = årsstatus(g);
+  let realistiskeTimer = 0;
+  for (const d of datoerIPeriode(g.idag, `${år}-12-31`)) {
+    if (merkedag(d)) continue;
+    const opptatt = (plan.get(d) ?? []).reduce((x, p) => x + p.timer, 0);
+    realistiskeTimer += Math.max(0, Math.min(tilgjengeligeTimerPåDag(d, fravær) - opptatt, vanligPerDag - fakturerbartPlanlagt(d)));
+  }
+  const timerIÅr = tilgjengelig(datoerIPeriode(`${år}-01-01`, `${år}-12-31`));
+
+  const måneder = [0, 1, 2].map((n): SamtaleMåned => {
+    const første = new Date(Number(år), Number(g.idag.slice(5, 7)) - 1 + n, 1);
+    const start = `${første.getFullYear()}-${String(første.getMonth() + 1).padStart(2, "0")}-01`;
+    const datoer = datoerIPeriode(start > g.idag ? start : g.idag, leggTilDagerISO(start, new Date(første.getFullYear(), første.getMonth() + 1, 0).getDate() - 1));
+    const timer = tilgjengelig(datoer);
+    return {
+      navn: `${MÅNEDER[første.getMonth()]} ${første.getFullYear()}`,
+      arbeidsdager: datoer.filter((d) => tilgjengeligeTimerPåDag(d, fravær) > 0).length,
+      timer: rund(timer),
+      målTimer: rund(timer * g.mål),
+      planlagtFakturerbart: rund(datoer.reduce((x, d) => x + fakturerbartPlanlagt(d), 0)),
+    };
+  });
 
   return {
     idag: g.idag,
     mål: g.mål,
     faktureringsgrad: snapshot.faktureringsgradYTD,
     hint: snapshot.hint,
-    ...årsstatus(g),
+    ...status,
+    vanligPerDag,
+    realistiskPrognose: timerIÅr > 0 ? status.årsprognose + realistiskeTimer / timerIÅr : 0,
+    måneder,
+    merkedager: datoerIPeriode(g.idag, sisteDag).flatMap((dato) => {
+      const m = merkedag(dato);
+      const ukedag = ukedagFor(dato);
+      return m && ukedag !== "lørdag" && ukedag !== "søndag" ? [{ dato, ukenr: ukenummer(dato), ukedag, ...m }] : [];
+    }),
     dager,
     prosjekter: mineProsjekter
       .map((p) => ({ id: p.id, navn: p.navn, fakturerbar: p.fakturerbar, timerSiste90: rund(timerPerProsjekt.get(p.id) ?? 0) }))
       .sort((a, b) => b.timerSiste90 - a.timerSiste90),
-    ledigeProsjekter: ledigeProsjekter.flatMap((p) => (p.åpen ? [{ navn: p.navn, timerPerUke: p.åpen.timerPerUke }] : [])),
+    ledigeProsjekter: ledigeProsjekter.flatMap((p) => (p.åpen ? [{ id: p.id, navn: p.navn, timerPerUke: p.åpen.timerPerUke, notat: p.åpen.notat }] : [])),
   };
 }
 
 /**
- * Regelbasert ukeforslag: fyller de ledige timene i første uke med ledig tid
- * (eller ønsket uke) med de to fakturerbare prosjektene konsulenten har jobbet
- * mest med. Hele dager per prosjekt, så det blir lite bytting.
+ * Regelbasert ukeforslag: så mange fakturerbare timer per dag som konsulenten
+ * pleier å ha, på de to prosjektene hen har jobbet mest med. Resten av dagen
+ * står ledig, og julaften og nyttårsaften holdes fri. Uten ønsket uke brukes
+ * den første uka det er noe å legge til i.
  */
 export function foreslåUkeplan(s: SamtaleGrunnlag, ønsketUke?: number): PlanLinje[] {
-  const ukenr = ønsketUke ?? s.dager.find((d) => d.ledig > 0)?.ukenr;
-  const dager = s.dager.filter((d) => d.ukenr === ukenr && d.ledig > 0);
   const [første, andre] = s.prosjekter.filter((p) => p.fakturerbar);
-  if (dager.length === 0 || !første) return [];
+  if (!første) return [];
+  const fakturerbare = new Set(s.prosjekter.filter((p) => p.fakturerbar).map((p) => p.id));
+  const uker = ønsketUke !== undefined ? [ønsketUke] : [...new Set(s.dager.map((d) => d.ukenr))];
 
-  const totalt = dager.reduce((sum, d) => sum + d.ledig, 0);
-  let fordelt = 0;
-  return dager.map((d) => {
-    const prosjekt = andre && fordelt >= totalt * 0.6 ? andre : første;
-    fordelt += d.ledig;
-    return { dato: d.dato, prosjektId: prosjekt.id, timer: d.ledig };
-  });
+  for (const ukenr of uker) {
+    const dager = s.dager
+      .filter((d) => d.ukenr === ukenr && !d.merkedag)
+      .map((d) => {
+        const alt = d.planlagt.filter((p) => fakturerbare.has(p.prosjektId)).reduce((x, p) => x + p.timer, 0);
+        return { dato: d.dato, timer: halvtimerNed(Math.min(d.ledig, s.vanligPerDag - alt)) };
+      })
+      .filter((d) => d.timer > 0);
+    if (dager.length === 0) continue;
+    const totalt = dager.reduce((x, d) => x + d.timer, 0);
+    let fordelt = 0;
+    return dager.map((d) => {
+      const prosjekt = andre && fordelt >= totalt * 0.6 ? andre : første;
+      fordelt += d.timer;
+      return { dato: d.dato, prosjektId: prosjekt.id, timer: d.timer };
+    });
+  }
+  return [];
 }
 
 /**
@@ -195,6 +278,8 @@ export interface Samtalesvar {
   plan: PlanLinje[];
   /** Ukenummeret når `plan` er hele den nye planen for en uke som alt er planlagt. */
   erstatterUke?: number;
+  /** Vis de ledige prosjektene som tips under svaret. */
+  visProsjekter?: boolean;
   oppfølging: string[];
 }
 
@@ -209,6 +294,7 @@ export interface ForrigePlan {
 const STRUKTUR = "Hjelp meg å strukturere uka";
 const HVORFOR = "Hvorfor får jeg dette hintet?";
 const LEDIGE = "Hvilke prosjekter er ledige?";
+const MULIG = "Hva er mulig å oppnå framover?";
 const KORTERE = "Endre til 5 timer hver dag";
 
 /** Uka som nevnes («uke 52», «neste uke»). `\b` hindrer at «bruke 7,5 t» leses som uke 7. */
@@ -245,7 +331,8 @@ function endreUke(q: string, s: SamtaleGrunnlag, forrige?: ForrigePlan): Samtale
 
   const ukenr = nevntUke(q, s) ?? s.dager.find((d) => d.dato === forrige?.linjer[0]?.dato)?.ukenr ?? forrige?.erstatterUke ?? s.dager[0]?.ukenr;
   const uka = s.dager.filter((d) => d.ukenr === ukenr);
-  const dager = uka.filter((d) => nevnteDager.length === 0 || nevnteDager.includes(d.ukedag));
+  // «Hver dag» gjelder ikke julaften og nyttårsaften, med mindre det alt er planlagt noe der.
+  const dager = uka.filter((d) => (nevnteDager.length > 0 ? nevnteDager.includes(d.ukedag) : !d.merkedag || d.planlagt.length > 0));
   if (dager.length === 0) {
     return { svar: `Jeg finner ingen arbeidstid å planlegge der i uke ${ukenr}. Prøv en annen dag eller uke.`, plan: [], oppfølging: [STRUKTUR, HVORFOR] };
   }
@@ -310,11 +397,22 @@ export function regelsvar(spørsmål: string, s: SamtaleGrunnlag, forrige?: Forr
   const endring = endreUke(q, s, forrige);
   if (endring) return endring;
 
+  if (/mulig|oppnå|fr[ae]mover|realistisk|rekker/.test(q)) return muligFramover(s);
+
   if (/strukturer|planlegg|\bfyll|\buke|\buka\b/.test(q)) {
     const ønsket = nevntUke(q, s);
     const plan = foreslåUkeplan(s, ønsket);
     if (plan.length === 0) {
       const hvor = ønsket ? `uke ${ønsket}` : "de neste ukene";
+      const ledig = s.dager.filter((d) => ønsket === undefined || d.ukenr === ønsket).reduce((x, d) => x + d.ledig, 0);
+      if (ledig > 0) {
+        return {
+          svar: `Du har alt planlagt omtrent så mye fakturerbart som du pleier i ${hvor}. Det er ${t(ledig)} timer ledig hvis du vil ha inn mer, for eksempel på et nytt prosjekt.${friTekst(s, ønsket)}`,
+          plan,
+          visProsjekter: true,
+          oppfølging: [MULIG, HVORFOR],
+        };
+      }
       return {
         svar: `Jeg finner ingen ledig tid å fylle i ${hvor}. Vil du endre noe som alt er planlagt, kan du for eksempel skrive «5 timer hver dag» eller «hold fredag til internt».`,
         plan,
@@ -323,11 +421,13 @@ export function regelsvar(spørsmål: string, s: SamtaleGrunnlag, forrige?: Forr
     }
     const ukenr = s.dager.find((d) => d.dato === plan[0].dato)!.ukenr;
     const sum = plan.reduce((x, l) => x + l.timer, 0);
+    const ledig = s.dager.filter((d) => d.ukenr === ukenr).reduce((x, d) => x + d.ledig, 0);
     const navn = [...new Set(plan.map((l) => s.prosjekter.find((p) => p.id === l.prosjektId)!.navn))];
     return {
-      svar: `Du har ${t(sum)} ledige timer i uke ${ukenr}. Jeg foreslår å bruke dem på ${navn.join(" og ")}, som du har jobbet mest med i det siste${navn.length > 1 ? ", med hele dager per prosjekt så du slipper å bytte så ofte" : ""}. Er det for mye, kan du be om færre timer per dag.`,
+      svar: `Du har ${t(ledig)} ledige timer i uke ${ukenr}. Du pleier å fakturere rundt ${t(s.vanligPerDag)} timer per dag, så jeg foreslår ${t(sum)} timer på ${navn.join(" og ")}.${friTekst(s, ukenr)}${ledig > sum && s.ledigeProsjekter.length > 0 ? " Vil du fylle mer, kan et av de ledige prosjektene være noe for deg." : ""}`,
       plan,
-      oppfølging: [KORTERE, HVORFOR, LEDIGE],
+      visProsjekter: ledig > sum,
+      oppfølging: [KORTERE, MULIG, HVORFOR],
     };
   }
 
@@ -338,26 +438,67 @@ export function regelsvar(spørsmål: string, s: SamtaleGrunnlag, forrige?: Forr
         ? "Da når du årsmålet."
         : s.kanNåMålet
           ? `Da mangler du ${t(s.manglerIÅr)} fakturerbare timer, og det er plass til dem før nyttår.`
-          : `Da mangler du ${t(s.manglerIÅr)} fakturerbare timer, men det er bare plass til ${t(s.romIÅr)} til før nyttår. Målet kan altså ikke nås i år, men hver fakturerbar time hjelper.`;
-    return { svar: `${status} ${videre}`, plan: [], oppfølging: [STRUKTUR, LEDIGE] };
+          : `Da mangler du ${t(s.manglerIÅr)} fakturerbare timer, men det er bare plass til ${t(s.romIÅr)} til før nyttår. Målet kan altså ikke nås i år. Det høyeste som er mulig, er ${tall(s.maksprognose * 100)} %.`;
+    return { svar: `${status} ${videre}`, plan: [], visProsjekter: !s.kanNåMålet, oppfølging: [MULIG, STRUKTUR] };
   }
 
   if (/prosjekt|ledig/.test(q)) {
-    const liste = s.ledigeProsjekter.map((p) => `${p.navn} (${t(p.timerPerUke)} t per uke)`).join(", ");
     return {
-      svar: liste
-        ? `Disse prosjektene trenger folk: ${liste}. Du kan be om å bli med under «Ledige prosjekter».`
-        : "Det er ingen nye ledige prosjekter for deg akkurat nå.",
+      svar:
+        s.ledigeProsjekter.length > 0
+          ? "Disse prosjektene trenger folk nå. Blir du med, kan du planlegge timer på dem med en gang porteføljelederen har godtatt."
+          : INGEN_LEDIGE,
       plan: [],
-      oppfølging: [STRUKTUR, HVORFOR],
+      visProsjekter: true,
+      oppfølging: [MULIG, STRUKTUR],
     };
   }
 
   return {
     svar: "Jeg kan hjelpe deg med å strukturere uka, forklare hintet eller finne ledige prosjekter. Hva vil du begynne med?",
     plan: [],
-    oppfølging: [STRUKTUR, HVORFOR, LEDIGE],
+    oppfølging: [STRUKTUR, MULIG, LEDIGE],
   };
+}
+
+const INGEN_LEDIGE = "Det er ingen nye ledige prosjekter for deg akkurat nå. Si gjerne fra til lederen din at du har ledig tid, så kan hen tenke på deg når noe dukker opp.";
+
+/** Dagene i uka som er røde eller holdes fri, som en setning. */
+function friTekst(s: SamtaleGrunnlag, ukenr?: number): string {
+  const dager = s.merkedager.filter((m) => m.ukenr === ukenr);
+  if (dager.length === 0) return "";
+  const navn = dager.map((m) => `${m.ukedag} (${m.navn.toLowerCase()})`).join(" og ");
+  return ` Jeg holder ${navn} fri.`;
+}
+
+/** Hva som er mulig før nyttår og i månedene etter, regnet ut av reglene. */
+function muligFramover(s: SamtaleGrunnlag): Samtalesvar {
+  const pst = (x: number) => `${tall(x * 100)} %`;
+  const iÅr = s.kanNåMålet
+    ? `Målet på ${tall(s.mål * 100, 0)} % kan fortsatt nås i år.`
+    : `Det høyeste som er mulig, er ${pst(s.maksprognose)}, så målet på ${tall(s.mål * 100, 0)} % kan ikke nås i år.`;
+  const år = s.idag.slice(0, 4);
+  const neste = s.måneder[1];
+  const nyttÅr = !neste.navn.endsWith(år);
+  const framover = `${neste.navn[0].toUpperCase()}${neste.navn.slice(1)} har ${neste.arbeidsdager} arbeidsdager for deg, og ${tall(s.mål * 100, 0)} % av dem er ${t(neste.målTimer)} fakturerbare timer. Du har planlagt ${t(neste.planlagtFakturerbart)} så langt.`;
+  return {
+    svar: [
+      `Med det vanlige tempoet ditt, rundt ${t(s.vanligPerDag)} fakturerbare timer per dag, ender året på ${pst(s.realistiskPrognose)}.`,
+      iÅr,
+      nyttÅr ? "Målet starter på nytt 1. januar, så det er der du kan gjøre størst forskjell." : "",
+      framover,
+      s.ledigeProsjekter.length > 0 ? "Et av de ledige prosjektene kan fylle mye av det." : INGEN_LEDIGE,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    plan: [],
+    visProsjekter: true,
+    oppfølging: [STRUKTUR, HVORFOR],
+  };
+}
+
+function ukedagFor(iso: string): string {
+  return UKEDAGER[(new Date(`${iso}T00:00:00`).getDay() + 6) % 7];
 }
 
 function rund(x: number): number {

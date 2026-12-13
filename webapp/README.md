@@ -77,7 +77,7 @@ hvor du får nøklene er forklart i `.env.example`; kort oppsummert:
 
 | Variabel | Hva den gjør |
 |---|---|
-| `ANTHROPIC_API_KEY` | «Be AI om et friskere hint» omformulerer hintet med Claude (`claude-haiku-5-5`). Svar der et tall er endret forkastes, og malen brukes. Nøkkelen slår også på fri samtale i «Snakk om uka di»; uten den er svarene regelbaserte. Ikke legg nøkkelen på en offentlig side: appen har ingen passord, så hvem som helst kan bruke den opp. |
+| `ANTHROPIC_API_KEY` | «Be AI om et friskere hint» omformulerer hintet med Claude (`claude-haiku-5-5`). Svar der et tall er endret forkastes, og malen brukes. Nøkkelen slår også på fri samtale i «Snakk om uka di»; uten den er svarene regelbaserte. Appen har ingen passord, så på en offentlig side kan alle bruke AI-en: kallene er begrenset til 15 per minutt og 300 per dag (`AI_MAKS_PER_DAG`). |
 | `CLOCKIFY_API_KEY` + `CLOCKIFY_KONSULENT_ID` | «Hent timer fra Clockify» under *Før timer* for den koblede konsulenten. |
 | `TRIPLETEX_CONSUMER_TOKEN` + `TRIPLETEX_EMPLOYEE_TOKEN` + `TRIPLETEX_KONSULENT_ID` | Henter timer fra Tripletex, og **skriver timer ført i appen til Tripletex** for den koblede konsulenten. |
 | `AS_OF_DATE` | «I dag» for beregningene. Tom = seed-dataens dato (2026-10-29). `idag` trengs for at nye timer fra integrasjonene skal telle med. |

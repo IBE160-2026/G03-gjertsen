@@ -5,7 +5,8 @@
 // svaret har endret et tall, returneres malsetningen fra genererHint()
 // uendret — appen er alltid kjørbar og testbar uten nøkkel eller kostnad.
 
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { hentAiKlient } from "./aiKlient";
 
 // Minste og raskeste nåværende modell — nok til å omformulere to setninger.
 const ANTHROPIC_MODEL = "claude-haiku-5-5";
@@ -28,10 +29,8 @@ export function beholderAlleTall(malsetning: string, omformulert: string): boole
  */
 export async function omformulerHintMedLLM(
   malsetning: string,
-  klient: Pick<Anthropic, "messages"> | undefined = process.env.ANTHROPIC_API_KEY
-    ? // Ikke la et tregt kall blokkere dashbordet; ingen nye forsøk — malen er reserven.
-      new Anthropic({ timeout: 8_000, maxRetries: 0 })
-    : undefined,
+  // Ikke la et tregt kall blokkere dashbordet; ingen nye forsøk — malen er reserven.
+  klient: Pick<Anthropic, "messages"> | undefined = hentAiKlient({ timeout: 8_000, maxRetries: 0 }),
 ): Promise<string> {
   if (!klient) return malsetning;
 

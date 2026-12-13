@@ -15,7 +15,7 @@ It builds on the product brief (`../../briefs/brief-ibe-160-ai-project-2026-09-1
 
 The product already exists in part (`webapp/`). Each requirement is marked **Built** or **New**, so the gap between this PRD and the code is visible.
 
-**Implementation status (2026-12-13):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 136 unit tests and 17 end-to-end test runs. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
+**Implementation status (2026-12-13):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 146 unit tests and 17 end-to-end test runs. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
 
 Vocabulary is fixed in §3 Glossary. Features are grouped in §4 with globally numbered requirements (FR-n). Inferences not confirmed by the product owner are tagged `[ASSUMPTION]` and indexed in §13. API mapping lives in `addendum.md`; every decision is logged in `.memlog.md`.
 
@@ -151,11 +151,14 @@ The consultant can have a conversation about the hint and get help structuring t
 - The assistant can propose plan blocks for unplanned time in the four weeks shown on the dashboard. Nothing is saved until the consultant approves the proposal.
 - The consultant can ask for changes to a week that is already planned ("2 hours every day"). The proposal is then the whole new plan for the rest of that week and replaces the old one on approval, unless the week was changed in the meantime.
 - Every proposal is checked by rules, whoever wrote it: only the consultant's own and internal projects, whole half hours, and never more than the unplanned hours that day, or the available hours when it replaces a week. The check is repeated on approval, so the same proposal cannot be added twice.
+- Proposals are realistic: about as many billable hours per day as the consultant has had in the last 90 days, not full days, unless the consultant asks for more. Christmas Eve and New Year's Eve are kept free.
+- The assistant tells what is possible: the projection at the usual pace, the highest possible rate this year, and the hours the target means in the coming months. It suggests open projects (FR-17) with a link to join.
 - The app, not the language model, calculates the projected utilization shown with a proposal.
 - When the yearly target can no longer be reached, the answer says so.
 - Without an API key, or when the language model fails, rule-based answers cover the three ready-made questions, including a proposed week, and simple changes to it (hours per day, one day to another project, removing a day).
 - Answers written by the language model are labelled, and marked when they contain a number the app cannot trace to its data.
 - Only the consultant can use their own conversation; it is not stored.
+- Calls to the language model are capped per minute and per day, because the public demo has no passwords. Above the cap, the rule-based answers are used.
 
 #### FR-3: Messages on the dashboard — *New*
 A consultant sees the number of unread messages and the latest messages on the dashboard. Realizes UJ-4.
@@ -173,6 +176,7 @@ A consultant can create a plan block by dragging a project onto a week or a day 
 **Consequences (testable):**
 - A week block covers the whole week; a day block covers that day only.
 - Plan blocks cannot be placed on past days or on days without available hours (weekends, public holidays), nor on a week with no working time left.
+- Norwegian public holidays, Christmas Eve and New Year's Eve are named in the calendar. Christmas Eve and New Year's Eve are not public holidays, so they still count as available hours (§5).
 - The planner opens on the first week with working time left: on a weekend, that is the next week. *Changed 2026-12-13.*
 - Everything that can be dragged has a visible grip, and all valid drop targets are outlined while dragging. *Added 2026-12-13.*
 - Every drag-and-drop action has a keyboard/form equivalent.

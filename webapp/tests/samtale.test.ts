@@ -28,7 +28,9 @@ function grunnlag(over: Partial<KapasitetGrunnlag> = {}) {
     idag: "2026-11-02",
     ...over,
   };
-  return { g, s: lagSamtaleGrunnlag(g, { hint: "Du ligger bak.", faktureringsgradYTD: 0.5 }, [A, B, I], [ÅPENT]) };
+  // Testdataene har få føringer, så «vanlig tempo» settes til full dag.
+  const s = { ...lagSamtaleGrunnlag(g, { hint: "Du ligger bak.", faktureringsgradYTD: 0.5 }, [A, B, I], [ÅPENT]), vanligPerDag: 7.5 };
+  return { g, s };
 }
 
 describe("lagSamtaleGrunnlag", () => {
@@ -70,6 +72,43 @@ describe("foreslåUkeplan", () => {
     const r = regelsvar("Strukturer uke 46", s);
     expect(r.plan).toHaveLength(5);
     expect(r.plan[0].dato).toBe("2026-11-09");
+  });
+});
+
+describe("realistiske forslag", () => {
+  it("foreslår det konsulenten pleier å fakturere, ikke fulle dager", () => {
+    const { s } = grunnlag();
+    expect(foreslåUkeplan({ ...s, vanligPerDag: 4.5 }).map((l) => l.timer)).toEqual([4.5, 4.5, 4.5, 4.5]);
+  });
+
+  it("regner vanlig tempo fra de siste 90 dagene", () => {
+    const { g } = grunnlag();
+    // 4 fakturerbare timer hver dag i september og oktober, ingenting i august.
+    const føringer = Array.from({ length: 90 }, (_, i) => new Date(2026, 7, 4 + i, 12))
+      .filter((d) => d.getDay() % 6 !== 0)
+      .map((d) => føring(d.toISOString().slice(0, 10), "p1", 4));
+    const s = lagSamtaleGrunnlag({ ...g, føringer }, { hint: "", faktureringsgradYTD: 0.5 }, [A], []);
+    expect(s.vanligPerDag).toBe(4);
+    expect(s.realistiskPrognose).toBeGreaterThan(s.årsprognose);
+    expect(s.realistiskPrognose).toBeLessThan(s.maksprognose);
+  });
+
+  it("holder julaften fri og nevner røde dager", () => {
+    const { s } = grunnlag({ idag: "2026-12-21", blokker: [] });
+    const r = regelsvar("Kan du foreslå en plan for uke 52?", s);
+    expect(r.plan.map((l) => l.dato)).toEqual(["2026-12-21", "2026-12-22", "2026-12-23"]);
+    expect(r.svar).toContain("torsdag (julaften) og fredag (1. juledag)");
+    expect(regelsvar("2 timer hver dag i uke 52", s).plan).toHaveLength(3);
+    expect(regelsvar("2 timer på torsdag i uke 52", s).plan).toEqual([{ dato: "2026-12-24", prosjektId: "p1", timer: 2 }]);
+  });
+
+  it("forteller hva som er mulig, også etter nyttår, og tipser om ledige prosjekter", () => {
+    const { s } = grunnlag({ idag: "2026-12-14", blokker: [] });
+    // Januar 2027: 20 arbeidsdager (1. januar er rød) = 150 t, og 80 % er 120 t.
+    expect(s.måneder[1]).toEqual({ navn: "januar 2027", arbeidsdager: 20, timer: 150, målTimer: 120, planlagtFakturerbart: 0 });
+    const r = regelsvar("Hva er mulig å oppnå framover?", s);
+    expect(r.svar).toContain("120 fakturerbare timer");
+    expect(r.visProsjekter).toBe(true);
   });
 });
 
@@ -158,9 +197,21 @@ describe("spørSpråkmodell", () => {
 
   it("bruker svaret, og sender aldri navn på konsulenten", async () => {
     const { k, create } = klient(JSON.stringify({ svar: "Klart!", plan: [], oppfolging: ["Ja", "Nei"] }));
-    expect(await spørSpråkmodell(meldinger, s, k)).toEqual({ svar: "Klart!", plan: [], erstatterUke: undefined, oppfølging: ["Ja", "Nei"], ukjenteTall: false });
+    expect(await spørSpråkmodell(meldinger, s, k)).toEqual({ svar: "Klart!", plan: [], erstatterUke: undefined, visProsjekter: false, oppfølging: ["Ja", "Nei"], ukjenteTall: false });
     expect(create.mock.calls[0][0].model).toBe("claude-haiku-5-5");
     expect(JSON.stringify(create.mock.calls[0][0])).not.toContain("k1");
+  });
+
+  it("skriver navn i stedet for id-er, og holder planen til én uke", async () => {
+    const plan = [{ dato: "2026-11-02", prosjektId: "p1", timer: 2 }, { dato: "2026-11-09", prosjektId: "p1", timer: 2 }];
+    const { k } = klient(JSON.stringify({ svar: "Alfa (p1) først, så p2.", plan, oppfolging: [] }));
+    expect(await spørSpråkmodell(meldinger, s, k)).toMatchObject({ svar: "Alfa først, så Beta.", plan: [plan[0]] });
+  });
+
+  it("retter feil antall dager og datoer på maskinformat", async () => {
+    const plan = ["2026-11-02", "2026-11-03", "2026-11-05"].map((dato) => ({ dato, prosjektId: "p1", timer: 2 }));
+    const { k } = klient(JSON.stringify({ svar: "Jeg foreslår fire fakturerbare arbeidsdager fra 2026-11-02.", plan, oppfolging: [] }));
+    expect((await spørSpråkmodell(meldinger, s, k))?.svar).toBe("Jeg foreslår tre fakturerbare arbeidsdager fra 2.11.");
   });
 
   it("gir undefined uten nøkkel, ved avslag, ugyldig JSON og feil", async () => {

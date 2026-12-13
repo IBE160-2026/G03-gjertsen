@@ -4,6 +4,7 @@ import {
   erGyldigISODato,
   leggTilDagerISO,
   erVirkedag,
+  merkedag,
   norskeHelligdager,
   tellVirkedagerOgHelligdager,
   tilgjengeligeTimerForPeriode,
@@ -45,6 +46,19 @@ describe("erVirkedag", () => {
     expect(erVirkedag(new Date(2026, 0, 9))).toBe(true); // fredag
     expect(erVirkedag(new Date(2026, 0, 10))).toBe(false); // lørdag
     expect(erVirkedag(new Date(2026, 0, 11))).toBe(false); // søndag
+  });
+});
+
+describe("merkedag", () => {
+  it("gir navn på røde dager, også bevegelige og neste år", () => {
+    expect(merkedag("2026-12-25")).toEqual({ navn: "1. juledag", rød: true });
+    expect(merkedag("2027-01-01")).toEqual({ navn: "1. nyttårsdag", rød: true });
+    expect(merkedag("2027-03-26")).toEqual({ navn: "Langfredag", rød: true });
+  });
+  it("kjenner julaften, som ikke er en rød dag", () => {
+    expect(merkedag("2026-12-24")).toEqual({ navn: "Julaften", rød: false });
+    expect(norskeHelligdager(2026).has("2026-12-24")).toBe(false);
+    expect(merkedag("2026-12-23")).toBeUndefined();
   });
 });
 

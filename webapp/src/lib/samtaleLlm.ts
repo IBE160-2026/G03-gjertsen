@@ -5,6 +5,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { timer as t, tall } from "./format";
+import { hentAiKlient } from "./aiKlient";
 import { tallITekst } from "./llm";
 import { type ForrigePlan, type PlanLinje, type SamtaleGrunnlag, type Samtalesvar } from "./samtale";
 
@@ -23,9 +24,10 @@ export interface Samtalemelding {
 const INSTRUKS = `Du er en hjelpsom planleggingsassistent i et norsk dashbord for konsulenter. Du snakker med konsulenten om hintet de har fått, og hjelper dem å strukturere uka.
 
 Slik svarer du:
-- Skriv kort, vennlig og konkret norsk, høyst fire setninger, uten markdown og uten lister. Planen vises for seg selv i appen, så ikke gjenta den dag for dag, og ikke oppgi hvor mange timer den er på til sammen.
+- Skriv kort, vennlig og konkret norsk, høyst fire setninger, uten markdown og uten lister. Planen vises for seg selv i appen, så ikke gjenta den dag for dag, og ikke oppgi hvor mange dager eller timer den er på til sammen.
 - Bruk bare tall som står i dataene. Finn ikke på timer, prosenter, prosjekter eller frister.
-- Hvis dataene sier at årsmålet ikke kan nås i år, si det ærlig, også når hintet antyder noe annet.
+- Kan ikke årsmålet nås i år, sier du det høyst én gang i samtalen. Bruk heller plassen på hva som er mulig: den realistiske prognosen, det høyeste som er mulig, og månedene etter nyttår.
+- Har konsulenten mye ledig tid, eller spør hva som er mulig framover, tips om et ledig prosjekt som passer, og si kort hvorfor. Sett "visLedigeProsjekter" til true når du nevner ledige prosjekter; da viser appen dem med en knapp for å bli med. Finnes det ingen, foreslår du å si fra til lederen om ledig tid.
 - Målet gjelder ett kalenderår og starter på nytt 1. januar. Etterslep tas ikke med til neste år, så foreslå aldri å ta det igjen da.
 - Bruk prosjektnavn i teksten. Id-er som p1 hører bare hjemme i "plan".
 - Still gjerne ett oppfølgingsspørsmål når du trenger å vite hva konsulenten foretrekker.
@@ -36,10 +38,11 @@ Slik foreslår du en plan:
 - Bruk bare dager og prosjekt-id-er fra dataene, og hele halvtimer.
 - Skal du bare fylle ledig tid, setter du "erstatterUke" til 0. Da kan summen per dag ikke være større enn ledige timer den dagen.
 - Skal du endre arbeid som alt er planlagt, setter du "erstatterUke" til ukenummeret. Da er "plan" hele den nye planen for uka, så ta også med det som skal bli stående. Summen per dag kan ikke være større enn arbeidstiden den dagen. En tom plan tømmer uka.
-- Konsulenten kan be om færre timer enn det er plass til. Da lar du resten stå ledig.
+- Vær realistisk: foreslå omtrent så mange fakturerbare timer per dag som konsulenten pleier å ha, ikke fulle dager, med mindre konsulenten ber om det. Resten av dagen står ledig.
+- Hold julaften og nyttårsaften fri med mindre konsulenten selv ber om å jobbe da. Nevn røde dager, julaften og nyttårsaften når de ligger i uka.
 - Planlegg én uke om gangen, og begynn med den første uka som har ledig tid, hvis konsulenten ikke ber om noe annet.
 - Du kan bare planlegge dagene som står i dataene. Ber konsulenten om senere datoer, vis til planleggeren.
-- Prioriter fakturerbare prosjekter når konsulenten ligger under målet, og samle gjerne ett prosjekt per dag.
+- Prioriter fakturerbare prosjekter, og samle gjerne ett prosjekt per dag.
 - Når konsulenten ber om en endring, send hele den nye planen, ikke bare endringen.
 - Ingenting lagres før konsulenten godkjenner. Skriv «jeg foreslår», aldri «jeg har lagt inn» eller «lagret».
 
@@ -48,10 +51,11 @@ Slik foreslår du en plan:
 const SKJEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["svar", "erstatterUke", "plan", "oppfolging"],
+  required: ["svar", "erstatterUke", "plan", "visLedigeProsjekter", "oppfolging"],
   properties: {
     svar: { type: "string" },
     erstatterUke: { type: "integer" },
+    visLedigeProsjekter: { type: "boolean" },
     plan: {
       type: "array",
       items: {
@@ -69,7 +73,7 @@ const SKJEMA = {
 export function grunnlagSomTekst(s: SamtaleGrunnlag): string {
   const dager = s.dager.map((d) => {
     const plan = d.planlagt.length ? d.planlagt.map((p) => `${p.navn} ${t(p.timer)} t`).join(", ") : "ingenting";
-    return `- ${d.dato} (${d.ukedag}, uke ${d.ukenr}): arbeidstid ${t(d.tilgjengelig)} t, ledig ${t(d.ledig)} t, planlagt: ${plan}`;
+    return `- ${d.dato} (${d.ukedag}, uke ${d.ukenr}${d.merkedag ? `, ${d.merkedag.toUpperCase()}, de fleste har fri` : ""}): arbeidstid ${t(d.tilgjengelig)} t, ledig ${t(d.ledig)} t, planlagt: ${plan}`;
   });
   const mål =
     s.manglerIÅr <= 0
@@ -79,13 +83,18 @@ export function grunnlagSomTekst(s: SamtaleGrunnlag): string {
     `I dag: ${s.idag}`,
     `Faktureringsgrad hittil i år: ${tall(s.faktureringsgrad * 100)} %. Mål: ${tall(s.mål * 100, 0)} %. Prognose ved årets slutt med dagens plan: ${tall(s.årsprognose * 100)} %.`,
     mål,
+    `Konsulenten pleier å fakturere rundt ${t(s.vanligPerDag)} timer per arbeidsdag. I det tempoet ender året på ${tall(s.realistiskPrognose * 100)} %. Det høyeste som er mulig i år, er ${tall(s.maksprognose * 100)} %.`,
     `Hintet konsulenten ser: ${s.hint}`,
     "Dager framover:",
     ...dager,
+    "Røde dager på hverdager i disse ukene (ingen arbeidstid):",
+    ...(s.merkedager.some((m) => m.rød) ? s.merkedager.filter((m) => m.rød).map((m) => `- ${m.dato} (${m.ukedag}, uke ${m.ukenr}): ${m.navn}`) : ["- ingen"]),
+    "Månedene framover (fra og med i dag):",
+    ...s.måneder.map((m) => `- ${m.navn}: ${m.arbeidsdager} arbeidsdager, ${t(m.timer)} t. Målet svarer til ${t(m.målTimer)} fakturerbare timer, og ${t(m.planlagtFakturerbart)} er planlagt.`),
     "Prosjekter konsulenten kan planlegge på:",
     ...s.prosjekter.map((p) => `- id ${p.id}: ${p.navn} (${p.fakturerbar ? "fakturerbart" : "internt"}, ${t(p.timerSiste90)} t siste 90 dager)`),
     "Ledige prosjekter som konsulenten først må be om å bli med på (kan ikke brukes i planen):",
-    ...(s.ledigeProsjekter.length ? s.ledigeProsjekter.map((p) => `- ${p.navn}, ${t(p.timerPerUke)} t per uke`) : ["- ingen"]),
+    ...(s.ledigeProsjekter.length ? s.ledigeProsjekter.map((p) => `- ${p.navn}, ${t(p.timerPerUke)} t per uke${p.notat ? `. ${p.notat}` : ""}`) : ["- ingen"]),
   ].join("\n");
 }
 
@@ -113,13 +122,37 @@ export function harUkjenteTall(svar: string, plan: PlanLinje[], kilder: string[]
     .some((n) => !(Number.isInteger(n) && n <= 10) && !kjente.has(n));
 }
 
+/** Bytter interne prosjekt-id-er i teksten med navn, i tilfelle modellen skriver dem. */
+function utenIder(tekst: string, s: SamtaleGrunnlag): string {
+  return [...s.prosjekter, ...s.ledigeProsjekter].reduce(
+    (x, p) => x.replaceAll(` (${p.id})`, "").replace(new RegExp(`\\b${p.id}\\b`, "g"), () => p.navn),
+    tekst,
+  );
+}
+
+const TALLORD = ["null", "én", "to", "tre", "fire", "fem"];
+/** Retter «foreslår fire dager» når planen har tre, og skriver datoer som 24.12. */
+function rettDagerOgDatoer(tekst: string, plan: PlanLinje[]): string {
+  const antall = new Set(plan.map((l) => l?.dato)).size;
+  return tekst
+    .replace(/\b\d{4}-(\d{2})-(\d{2})\b\.?/g, (_, m, d) => `${Number(d)}.${Number(m)}.`)
+    .replace(/(foreslår )(?:to|tre|fire|fem|[2-5])((?: \p{L}+)? (?:arbeids)?dager)/giu, (hele, før, etter) =>
+      antall >= 2 && antall <= 5 ? `${før}${TALLORD[antall]}${etter}` : hele,
+    );
+}
+
+/** Et forslag gjelder én uke: uka til den første linja. Resten tas bort. */
+function bareFørsteUke(plan: PlanLinje[], s: SamtaleGrunnlag): PlanLinje[] {
+  const uke = new Map(s.dager.map((d) => [d.dato, d.ukenr]));
+  const første = uke.get(plan[0]?.dato);
+  return første === undefined ? plan : plan.filter((l) => (uke.get(l?.dato) ?? første) === første);
+}
+
 /** Spør språkmodellen. undefined = bruk det regelbaserte svaret. */
 export async function spørSpråkmodell(
   meldinger: Samtalemelding[],
   s: SamtaleGrunnlag,
-  klient: Pick<Anthropic, "messages"> | undefined = process.env.ANTHROPIC_API_KEY
-    ? new Anthropic({ timeout: 25_000, maxRetries: 1 })
-    : undefined,
+  klient: Pick<Anthropic, "messages"> | undefined = hentAiKlient({ timeout: 25_000, maxRetries: 1 }),
 ): Promise<(Samtalesvar & { ukjenteTall: boolean }) | undefined> {
   if (!klient) return undefined;
   const data = grunnlagSomTekst(s);
@@ -136,16 +169,18 @@ export async function spørSpråkmodell(
     });
     if (res.stop_reason !== "end_turn") return undefined;
     const tekst = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-    const r = JSON.parse(tekst) as { svar?: unknown; erstatterUke?: unknown; plan?: unknown; oppfolging?: unknown };
+    const r = JSON.parse(tekst) as { svar?: unknown; erstatterUke?: unknown; plan?: unknown; visLedigeProsjekter?: unknown; oppfolging?: unknown };
     if (typeof r.svar !== "string" || !r.svar.trim()) return undefined;
-    const plan = Array.isArray(r.plan) ? (r.plan as PlanLinje[]) : [];
+    const plan = Array.isArray(r.plan) ? bareFørsteUke(r.plan as PlanLinje[], s) : [];
+    const svar = rettDagerOgDatoer(utenIder(r.svar.trim(), s), plan);
     const oppfølging = Array.isArray(r.oppfolging) ? r.oppfolging : [];
     return {
-      svar: r.svar.trim(),
+      svar,
       plan,
       erstatterUke: typeof r.erstatterUke === "number" && r.erstatterUke > 0 ? r.erstatterUke : undefined,
+      visProsjekter: r.visLedigeProsjekter === true,
       oppfølging: oppfølging.filter((o): o is string => typeof o === "string" && o.length > 0 && o.length <= 90).slice(0, 3),
-      ukjenteTall: harUkjenteTall(r.svar, plan, [data, ...meldinger.map((m) => m.tekst)]),
+      ukjenteTall: harUkjenteTall(svar, plan, [data, ...meldinger.map((m) => m.tekst)]),
     };
   } catch (e) {
     // Aldri innhold eller nøkkel i loggen, bare hva slags feil det var.

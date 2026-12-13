@@ -1,7 +1,7 @@
 # Offentlig utgave av appen på Render (https://render.com). Dataene ligger i Supabase.
 # Appen holder dataene i minnet, så den må kjøre som nøyaktig én server.
-# Nøkler til Clockify, Tripletex og Anthropic er utelatt med vilje: appen har
-# ingen passord, så alle med lenken kunne ellers brukt dem.
+# Nøkler til Clockify og Tripletex er utelatt med vilje: appen har ingen passord,
+# så alle med lenken kunne ellers brukt dem. AI-kallene har et tak per dag.
 services:
   - type: web
     name: faktureringsassistent
@@ -23,3 +23,5 @@ services:
         value: idag
       - key: SUPABASE_DB_URL
         sync: false # limes inn i Render, skal aldri stå i git
+      - key: ANTHROPIC_API_KEY
+        sync: false # valgfri; uten den er svarene regelbaserte

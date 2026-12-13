@@ -16,6 +16,8 @@ interface Plan {
   erstatter: { ukenr: number; versjon: string; timer: number } | null;
   lagret?: boolean;
   justert: boolean;
+  /** Det høyeste som er mulig i år, når årsmålet ikke kan nås. */
+  maks: number | null;
   prognoseFør: number;
   prognoseEtter: number;
 }
@@ -24,12 +26,13 @@ interface Innlegg {
   rolle: "bruker" | "assistent";
   tekst: string;
   plan?: Plan | null;
+  prosjekter?: { id: string; navn: string; timerPerUke: number; notat?: string }[];
   kilde?: "llm" | "regler";
   aiFeilet?: boolean;
   ukjenteTall?: boolean;
 }
 
-export const STARTSPØRSMÅL = ["Hjelp meg å strukturere uka", "Hvorfor får jeg dette hintet?", "Hvilke prosjekter er ledige?"];
+export const STARTSPØRSMÅL = ["Hjelp meg å strukturere uka", "Hva er mulig å oppnå framover?", "Hvilke prosjekter er ledige?", "Hvorfor får jeg dette hintet?"];
 
 export const ÅPNE_CHAT = "åpne-chat";
 
@@ -79,7 +82,7 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.feil);
-      setInnlegg([...samtale, { rolle: "assistent", tekst: data.svar, plan: data.plan, kilde: data.kilde, aiFeilet: data.aiFeilet, ukjenteTall: data.ukjenteTall }]);
+      setInnlegg([...samtale, { rolle: "assistent", tekst: data.svar, plan: data.plan, prosjekter: data.prosjekter, kilde: data.kilde, aiFeilet: data.aiFeilet, ukjenteTall: data.ukjenteTall }]);
       setValg(data.oppfølging ?? []);
     } catch (e) {
       // Legg meldingen tilbake i feltet, så den kan sendes på nytt.
@@ -96,6 +99,7 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
       {innlegg.length === 0 ? (
         <p className="flex-1 text-sm leading-relaxed text-text-secondary">
           Hei! Jeg kan forklare hintet ditt og foreslå en plan for uka. Ingenting legges inn i planen før du godkjenner det.
+          Meldingene kan bli sendt til Claude fra Anthropic, så ikke skriv personopplysninger.
         </p>
       ) : (
         <div ref={logg} role="log" aria-label="Samtale om uka" tabIndex={0} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
@@ -117,9 +121,28 @@ export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; 
                     påLagret={() => setInnlegg((alle) => alle.map((x, n) => (n === i && x.plan ? { ...x, plan: { ...x.plan, lagret: true } } : x)))}
                   />
                 )}
+                {m.prosjekter && m.prosjekter.length > 0 && (
+                  <div className="mt-2 rounded-lg border border-surface-border bg-surface-card p-3">
+                    <div className="font-semibold">Ledige prosjekter</div>
+                    <ul className="mt-1.5 space-y-2">
+                      {m.prosjekter.map((p) => (
+                        <li key={p.id}>
+                          <div className="flex justify-between gap-3">
+                            <span className="font-medium">{p.navn}</span>
+                            <span className="shrink-0 tabular-nums">{timer(p.timerPerUke)} t/uke</span>
+                          </div>
+                          {p.notat && <p className="text-xs text-text-secondary">{p.notat}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={`/konsulent/${konsulentId}/prosjekter`} onClick={påNaviger} className="knapp knapp-sekundær mt-3 py-1.5">
+                      Be om å bli med
+                    </Link>
+                  </div>
+                )}
                 {m.rolle === "assistent" && (
                   <p className="mt-1.5 text-xs text-text-secondary">
-                    {m.kilde === "llm" ? "Skrevet av KI, som kan ta feil." : m.aiFeilet ? "AI svarte ikke, så dette er et regelbasert svar." : "Regelbasert svar."}
+                    {m.kilde === "llm" ? "Skrevet av KI, som kan ta feil." : m.aiFeilet ? "AI er ikke tilgjengelig akkurat nå, så dette er et regelbasert svar." : "Regelbasert svar."}
                     {m.ukjenteTall && " Svaret har tall appen ikke har kontrollert."}
                   </p>
                 )}
@@ -223,6 +246,7 @@ function Planforslag({
       </ul>
       <p className="mt-2 text-xs text-text-secondary">
         Årsprognose: {tall(plan.prognoseFør * 100)} % → {tall(plan.prognoseEtter * 100)} %, regnet ut av appen.
+        {plan.maks !== null && ` Høyst ${tall(plan.maks * 100)} % er mulig i år.`}
         {plan.justert && " Forslaget er tilpasset den ledige tiden din."}
       </p>
       {plan.lagret && (

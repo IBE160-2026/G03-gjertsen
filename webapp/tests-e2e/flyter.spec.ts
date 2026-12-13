@@ -98,7 +98,7 @@ test("FR-26: forslag på oversikten lar konsulenten si fra til nærmeste leder",
   const siFra = page.getByRole("button", { name: /^Si fra til/ });
   await siFra.click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(page.getByText("Sendt til", { exact: false })).toBeVisible();
+  await expect(page.getByText(/Sendt til/)).toBeVisible();
 });
 
 test("@mobil FR-27: konsulenten får hjelp til å strukturere uka, og godkjenner planen", async ({ page }, info) => {

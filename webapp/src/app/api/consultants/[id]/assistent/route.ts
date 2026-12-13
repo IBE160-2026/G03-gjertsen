@@ -62,9 +62,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     svar: svar.svar,
     oppfølging: svar.oppfølging,
     kilde: fraModell ? "llm" : "regler",
-    // Nøkkelen finnes, men modellen svarte ikke.
+    // Nøkkelen finnes, men modellen svarte ikke, eller taket på kall er nådd.
     aiFeilet: !fraModell && Boolean(process.env.ANTHROPIC_API_KEY),
     ukjenteTall: fraModell?.ukjenteTall ?? false,
+    // Når årsmålet er utenfor rekkevidde, er et nytt prosjekt det beste tipset. Vis det én gang.
+    prosjekter: svar.visProsjekter || (!samtale.kanNåMålet && meldinger.length === 1) ? samtale.ledigeProsjekter : [],
     plan:
       harForslag
         ? {
@@ -84,6 +86,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
               ukenr: dag.get(l.dato)!.ukenr,
             })),
             justert: endret,
+            maks: samtale.kanNåMålet ? null : samtale.maksprognose,
             prognoseFør: samtale.årsprognose,
             prognoseEtter: prognoseMedPlan(kapasitet, linjer, erstatterUke === undefined ? [] : gamle),
           }

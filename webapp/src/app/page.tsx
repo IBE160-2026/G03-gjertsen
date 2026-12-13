@@ -1,3 +1,4 @@
+import { Bunntekst } from "@/components/Bunntekst";
 import { Avatar, Ikon } from "@/components/Ikon";
 import { tall } from "@/lib/format";
 import { hentAsOfDate, hentKonsulenter, hentLedere, hentPorteføljer } from "@/lib/store";
@@ -92,6 +93,7 @@ export default function Home() {
             </a>
           ))}
         </div>
+        <Bunntekst />
       </main>
     </div>
   );

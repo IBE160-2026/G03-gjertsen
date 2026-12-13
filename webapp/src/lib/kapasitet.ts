@@ -229,6 +229,8 @@ export interface Årsstatus {
   romIÅr: number;
   /** Årsmålet kan fortsatt nås hvis det er plass til timene som mangler. */
   kanNåMålet: boolean;
+  /** Det høyeste som er mulig ved nyttår, hvis all ledig tid faktureres. */
+  maksprognose: number;
 }
 
 /** Om årsmålet kan nås før nyttår. Brukes av både hintet og samtalen (FR-2, FR-27). */
@@ -239,9 +241,10 @@ export function årsstatus(g: KapasitetGrunnlag): Årsstatus {
   const rund = (x: number) => Math.round(Math.max(0, x) * 10) / 10;
 
   const årsprognose = projisertFaktureringsgrad(g, `${år}-12-31`);
-  const manglerIÅr = rund((g.mål - årsprognose) * sum(`${år}-01-01`));
+  const helÅret = sum(`${år}-01-01`);
+  const manglerIÅr = rund((g.mål - årsprognose) * helÅret);
   const romIÅr = rund(sum(g.idag) - planlagtIPeriode(g, g.idag, `${år}-12-31`).fakturerbart);
-  return { årsprognose, manglerIÅr, romIÅr, kanNåMålet: manglerIÅr <= romIÅr };
+  return { årsprognose, manglerIÅr, romIÅr, kanNåMålet: manglerIÅr <= romIÅr, maksprognose: helÅret > 0 ? årsprognose + romIÅr / helÅret : 0 };
 }
 
 /** Planlagte timer i [fra, til], fordelt på prosjekt. */
