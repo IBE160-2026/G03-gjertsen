@@ -42,3 +42,22 @@ Brukeren ba om å få appen «hostet på Supabase»: koble den til det nye Supab
 ### Åpne punkter
 - Selve Next.js-appen kjører fortsatt bare lokalt. Supabase hoster databasen, ikke Next.js-servere; en offentlig adresse krever en egen vert med én fast server.
 - Databasepassordet ble delt i chatten og bør byttes i Supabase, og deretter i `webapp/.env.local`.
+
+## 2026-12-13 kl. 22:28 — HiMNg593 (offentlig utgave, forberedt)
+
+### Oppgave
+Brukeren ville ha appen offentlig tilgjengelig på nett.
+
+### Plan
+- Render (gratis, én fast server) mot Supabase, beskrevet i `render.yaml`.
+- Rette det som ikke ville virket bak en offentlig adresse.
+
+### Resultat
+- Nytt: `render.yaml`. Feltene er sjekket mot Renders skjema. `SUPABASE_DB_URL` limes inn i Render; integrasjonsnøklene er utelatt med vilje.
+- Feil rettet: innlogging og utlogging sendte brukeren til `localhost` bak en proxy. Ny `webapp/src/lib/omdiriger.ts` bruker relativ adresse.
+- Feil rettet: e2e-testene arvet `DATA_BACKEND=supabase` fra `.env.local` og ville skrevet til den ekte databasen. Slått av i `playwright.config.ts`.
+- `tsc`, ESLint, 109 enhetstester og 12 e2e-tester er grønne. Antall rader i Supabase er uendret. Kodeendringene er ukommittert.
+- Ikke testet: bygging på Linux/Render.
+
+### Åpne punkter
+- Deploy til Render gjenstår: koble repoet til Render, lim inn `SUPABASE_DB_URL` og test den offentlige adressen.
