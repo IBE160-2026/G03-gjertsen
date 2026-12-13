@@ -6,7 +6,7 @@ import { AppShell, Kort } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { UtilizationMeter } from "@/components/UtilizationMeter";
 import { beregnSnapshot, lagKapasitetGrunnlag } from "@/lib/domain";
-import { ukeoversikt } from "@/lib/kapasitet";
+import { førstePlanuke, ukeoversikt } from "@/lib/kapasitet";
 import { krevLederKonsulentSide } from "@/lib/side";
 import { tall } from "@/lib/format";
 
@@ -17,7 +17,7 @@ export default async function LederKonsulentSide({ params }: PageProps<"/leder/[
   const { bruker, konsulent } = await krevLederKonsulentSide(id, konsulentId);
   const snapshot = beregnSnapshot(konsulentId)!;
   const g = lagKapasitetGrunnlag(konsulentId)!;
-  const framover = ukeoversikt(g, g.idag, 8);
+  const framover = ukeoversikt(g, førstePlanuke(g), 8);
   const fmt = (t: number) => t.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
 
   return (
@@ -53,7 +53,7 @@ export default async function LederKonsulentSide({ params }: PageProps<"/leder/[
                 style={{ borderColor: u.uplanlagt > 0 ? "var(--status-critical)" : "var(--surface-border)", background: u.uplanlagt > 0 ? "var(--status-critical-bg)" : undefined }}
               >
                 <div className="font-medium">Uke {u.ukenr}</div>
-                {u.uplanlagt > 0 ? <div style={{ color: "var(--status-critical)" }}>{fmt(u.uplanlagt)} t ledig</div> : <div className="text-text-secondary">✓ Fullt planlagt</div>}
+                {u.uplanlagt > 0 ? <div style={{ color: "var(--status-critical)" }}>{fmt(u.uplanlagt)} t ledig</div> : <div className="text-text-secondary">{u.tilgjengeligeFramover > 0 ? "✓ Fullt planlagt" : "Ingen arbeidstid"}</div>}
               </li>
             ))}
           </ul>

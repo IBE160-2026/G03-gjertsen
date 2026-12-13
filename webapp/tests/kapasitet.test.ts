@@ -7,6 +7,7 @@ import {
   projisertFaktureringsgrad,
   ukenummer,
   ukeoversikt,
+  førstePlanuke,
   type KapasitetGrunnlag,
 } from "../src/lib/kapasitet";
 import { kommendePeriode } from "../src/lib/domain";
@@ -95,6 +96,17 @@ describe("ukeoversikt", () => {
   it("inneværende uke regner bare dagene fra og med i dag som framover", () => {
     const [uke] = ukeoversikt(grunnlag(), "2026-11-04", 1);
     expect(uke).toMatchObject({ tid: "nå", tilgjengelige: 37.5, tilgjengeligeFramover: 22.5, uplanlagt: 22.5 });
+  });
+});
+
+describe("førstePlanuke", () => {
+  it("er inneværende uke så lenge det er arbeidstid igjen i den", () => {
+    expect(førstePlanuke(grunnlag({ idag: "2026-12-07" }))).toBe("2026-12-07");
+    expect(førstePlanuke(grunnlag({ idag: "2026-12-11" }))).toBe("2026-12-07");
+  });
+  it("er neste uke i helga", () => {
+    expect(førstePlanuke(grunnlag({ idag: "2026-12-12" }))).toBe("2026-12-14");
+    expect(førstePlanuke(grunnlag({ idag: "2026-12-13" }))).toBe("2026-12-14");
   });
 });
 

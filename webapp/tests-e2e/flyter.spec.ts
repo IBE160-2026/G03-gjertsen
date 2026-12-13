@@ -111,11 +111,30 @@ test("@mobil FR-27: konsulenten får hjelp til å strukturere uka, og godkjenner
   await expect(samtale.getByText("Regelbasert svar.")).toBeVisible();
   await samtale.getByRole("button", { name: "Legg inn i planen" }).click();
   await expect(samtale.getByText("Lagt inn i planen.")).toBeVisible();
+  const nr = (await samtale.getByText(/^Forslag for uke/).textContent())!.match(/uke (\d+)/)![1];
   const forBred = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(forBred).toBe(false);
 
   await samtale.getByRole("link", { name: "Se planleggeren" }).click();
-  await expect(page).toHaveURL(/\/planlegg$/);
+  await expect(page).toHaveURL(/\/planlegg\?uke=/);
+  // Planleggeren viser uka som ble planlagt, og samtalen er ikke mistet.
+  await expect(page.getByRole("heading", { name: new RegExp(`^Uke ${nr} `) })).toBeVisible();
+  const chat = page.getByRole("button", { name: "Spør AI" });
+  if (await chat.isVisible()) await chat.click();
+  await expect(samtale.getByText("Lagt inn i planen.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(samtale).toBeHidden();
+  await expect(chat).toBeFocused();
+});
+
+test("FR-27: en plan som godkjennes i planleggeren, vises i kalenderen med en gang", async ({ page }) => {
+  await loggInn(page, "k24");
+  await page.goto("/konsulent/k24/planlegg");
+  await page.getByRole("button", { name: "Spør AI" }).click();
+  await page.getByRole("button", { name: "Hjelp meg å strukturere uka" }).click();
+  await page.getByRole("button", { name: "Legg inn i planen" }).click();
+  await page.getByRole("link", { name: "Se planleggeren" }).click();
+  await expect(page.getByRole("group", { name: /^Mandag/ }).getByLabel(/^Flytt /)).toHaveCount(1);
 });
 
 test("UJ-2: dra en blokk inn i dagsrammen og lagre dagen", async ({ page }) => {

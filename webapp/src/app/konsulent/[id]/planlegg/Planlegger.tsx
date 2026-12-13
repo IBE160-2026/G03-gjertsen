@@ -14,6 +14,7 @@ import {
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
+  useDndContext,
   useDraggable,
   useDroppable,
   useSensor,
@@ -26,14 +27,15 @@ import { prosjektFarge } from "@/lib/farger";
 import {
   fordelPlanblokker,
   fraværPerDag,
+  førstePlanuke,
   projisertFaktureringsgrad,
   tilgjengeligeTimerPåDag,
-  mandagIUke,
   ukeoversikt,
   type KapasitetGrunnlag,
   type PlanlagtPåDag,
   type Ukestatus,
 } from "@/lib/kapasitet";
+import { Håndtak } from "@/components/Ikon";
 import { NyttProsjektSkjema } from "@/components/NyttProsjekt";
 import type { PlanBlokk, Portfolio, Project, TimeEntry } from "@/lib/types";
 
@@ -52,6 +54,8 @@ interface Props {
   startBlokker: PlanBlokk[];
   /** Siste dag planleggeren viser (slutten av måneden to måneder fram). */
   sisteDag: string;
+  /** Mandagen i uka som skal vises først (lenke fra KI-chatten). */
+  visUke?: string;
 }
 
 type DragData = { type: "prosjekt"; prosjektId: string } | { type: "blokk"; blokk: PlanBlokk };
@@ -74,7 +78,19 @@ export function Planlegger(props: Props) {
   const [åpneUker, setÅpneUker] = useState<Set<string>>(new Set());
   const [drar, setDrar] = useState<DragData | null>(null);
   const [visning, setVisning] = useState<"uke" | "måned">("uke");
-  const [valgtUke, setValgtUke] = useState(() => mandagIUke(idag));
+  const [valgtUke, setValgtUke] = useState(props.visUke ?? "");
+
+  // Når serveren sender nye data (KI-chatten la inn en plan) eller en ny uke,
+  // tas de inn under rendering, slik React anbefaler.
+  const [forrige, setForrige] = useState({ blokker: props.startBlokker, uke: props.visUke });
+  if (forrige.blokker !== props.startBlokker || forrige.uke !== props.visUke) {
+    setForrige({ blokker: props.startBlokker, uke: props.visUke });
+    if (forrige.blokker !== props.startBlokker) setBlokker(props.startBlokker);
+    if (props.visUke && forrige.uke !== props.visUke) {
+      setValgtUke(props.visUke);
+      setVisning("uke");
+    }
+  }
 
   const prosjektMap = useMemo(() => new Map(prosjekter.map((p) => [p.id, p])), [prosjekter]);
   const fravær = useMemo(() => fraværPerDag(føringer), [føringer]);
@@ -83,8 +99,11 @@ export function Planlegger(props: Props) {
     [føringer, blokker, prosjektMap, mål, idag],
   );
 
-  const antallUker = Math.ceil((dagerMellom(idag, sisteDag) + 7) / 7);
-  const uker = useMemo(() => ukeoversikt(g, idag, antallUker), [g, idag, antallUker]);
+  // Begynn på første uke med arbeidstid igjen: på en søndag er det neste uke.
+  const uker = useMemo(() => {
+    const start = førstePlanuke(g);
+    return ukeoversikt(g, start, Math.ceil((dagerMellom(start, sisteDag) + 1) / 7));
+  }, [g, sisteDag]);
   const perDag = useMemo(() => fordelPlanblokker(blokker, idag, fravær), [blokker, idag, fravær]);
 
   // Uker grupperes på måneden torsdagen ligger i (ISO), så en uke som
@@ -183,7 +202,11 @@ export function Planlegger(props: Props) {
     <DndContext id="planlegger" sensors={sensors} onDragStart={(e: DragStartEvent) => setDrar(e.active.data.current as DragData)} onDragEnd={påSlipp} onDragCancel={() => setDrar(null)}>
       <div className="space-y-5">
         <section className="sticky top-14 z-10 -mx-4 border-b border-surface-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
-          <h2 className="mb-2 text-sm font-medium">Prosjektene dine — dra inn på en uke eller en dag</h2>
+          <h2 className="text-sm font-semibold">Dra et prosjekt ned i kalenderen</h2>
+          <p className="mb-2 text-xs text-text-secondary">
+            Slipp det på en dag, eller på «Hele uka» for å fordele timene.
+            <span className="pointer-fine:hidden"> Hold fingeren på prosjektet et øyeblikk før du drar.</span>
+          </p>
           <ul className="flex flex-wrap items-center gap-2">
             {planProsjekter.map((p) => (
               <li key={p.id}>
@@ -192,13 +215,13 @@ export function Planlegger(props: Props) {
             ))}
             {andreProsjekter.length > 0 && (
               <li>
-                <button onClick={() => setVisAndre((v) => !v)} aria-expanded={visAndre} className="knapp knapp-sekundær rounded-full py-1.5">
+                <button onClick={() => setVisAndre((v) => !v)} aria-expanded={visAndre} className="knapp py-1.5 text-text-secondary hover:text-foreground">
                   {visAndre ? "Færre prosjekter" : `Flere prosjekter (${andreProsjekter.length})`}
                 </button>
               </li>
             )}
             <li>
-              <button onClick={() => setNyttÅpent((v) => !v)} aria-expanded={nyttÅpent} className="knapp rounded-full bg-brand-soft py-1.5 text-brand-tekst">
+              <button onClick={() => setNyttÅpent((v) => !v)} aria-expanded={nyttÅpent} className="knapp py-1.5 text-brand-tekst hover:bg-brand-soft">
                 + Nytt prosjekt
               </button>
             </li>
@@ -314,7 +337,8 @@ export function Planlegger(props: Props) {
       </div>
       <DragOverlay dropAnimation={null}>
         {drar && (
-          <div className="rounded-md bg-surface-card px-3 py-1.5 text-sm font-medium shadow-lg ring-2 ring-brand">
+          <div className="inline-flex cursor-grabbing items-center gap-2 rounded-lg bg-surface-card px-3 py-2 text-sm font-medium shadow-xl ring-2 ring-brand">
+            <Håndtak className="h-4 w-3 text-brand-tekst" />
             {drar.type === "prosjekt" ? navn(drar.prosjektId) : `${navn(drar.blokk.prosjektId)} · ${fmt(drar.blokk.timer)} t`}
           </div>
         )}
@@ -334,10 +358,11 @@ function ProsjektChip({ prosjekt, farge }: { prosjekt: Project; farge: string })
       {...listeners}
       {...attributes}
       aria-label={`Dra ${prosjekt.navn} inn på en uke eller dag`}
-      className="inline-flex cursor-grab items-center gap-2 rounded-full border border-surface-border bg-surface-card px-3 py-1.5 text-sm shadow-sm active:cursor-grabbing"
-      style={{ opacity: isDragging ? 0.4 : 1, touchAction: "manipulation" }}
+      title="Dra meg inn i kalenderen"
+      className="group inline-flex cursor-grab select-none items-center gap-2 rounded-lg border border-surface-border bg-surface-card py-2 pl-2 pr-3 text-sm font-medium shadow-md transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lg active:cursor-grabbing"
+      style={{ opacity: isDragging ? 0.4 : 1, touchAction: "manipulation", borderLeft: `4px solid ${farge}` }}
     >
-      <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: farge }} aria-hidden="true" />
+      <Håndtak className="h-4 w-3 text-text-secondary group-hover:text-brand-tekst" />
       {prosjekt.navn}
       {!prosjekt.fakturerbar && <span className="text-xs text-text-secondary">(internt)</span>}
     </button>
@@ -366,7 +391,9 @@ interface UkeKortProps {
 
 function UkeKort(p: UkeKortProps) {
   const { uke, idag } = p;
-  const { setNodeRef, isOver } = useDroppable({ id: `uke:${uke.mandag}`, data: { omfang: "uke", dato: uke.mandag } satisfies DropData });
+  const kanPlanlegges = uke.tilgjengeligeFramover > 0;
+  const { setNodeRef, isOver } = useDroppable({ id: `uke:${uke.mandag}`, data: { omfang: "uke", dato: uke.mandag } satisfies DropData, disabled: !kanPlanlegges });
+  const drar = useDndContext().active !== null;
   const ukeblokker = p.blokker.filter((b) => b.omfang === "uke" && b.dato === uke.mandag);
   const dager = [0, 1, 2, 3, 4].map((i) => leggTilDagerISO(uke.mandag, i));
   const dagblokkerIUka = p.blokker.filter((b) => b.omfang === "dag" && dager.includes(b.dato));
@@ -387,7 +414,8 @@ function UkeKort(p: UkeKortProps) {
       aria-label={`Uke ${uke.ukenr}`}
       className="rounded-xl border bg-surface-card p-4 shadow-sm transition"
       style={{
-        borderColor: isOver ? "var(--brand)" : ledig > 0 ? "var(--status-critical)" : "var(--surface-border)",
+        borderColor: isOver || (drar && kanPlanlegges) ? "var(--brand)" : ledig > 0 ? "var(--status-critical)" : "var(--surface-border)",
+        borderStyle: drar && kanPlanlegges && !isOver ? "dashed" : undefined,
         background: isOver ? "var(--brand-soft)" : ledig > 0 ? "var(--status-critical-bg)" : undefined,
       }}
     >
@@ -397,14 +425,8 @@ function UkeKort(p: UkeKortProps) {
           {uke.tid === "nå" && <span className="ml-2 text-xs text-text-secondary">(denne uka, fra i dag)</span>}
         </h3>
         <div className="text-sm">
-          {ledig > 0 ? (
-            <span style={{ color: "var(--status-critical)" }} className="font-medium">
-              ! {fmt(ledig)} t ledig
-            </span>
-          ) : (
-            <span className="text-text-secondary">✓ Fullt planlagt</span>
-          )}
-          <span className="ml-3 text-text-secondary">fakturerbart {prosent(fakturerbarAndel)}</span>
+          <UkeStatusTekst uke={uke} />
+          {kanPlanlegges && <span className="ml-3 text-text-secondary">fakturerbart {prosent(fakturerbarAndel)}</span>}
         </div>
       </div>
 
@@ -426,7 +448,7 @@ function UkeKort(p: UkeKortProps) {
             <BlokkChip blokk={b} navn={p.navn(b.prosjektId)} farge={prosjektFarge(b.prosjektId, p.prosjekter)} endre={p.endre} slett={p.slett} />
           </li>
         ))}
-        {ukeblokker.length === 0 && <li className="text-sm text-text-secondary">Dra et prosjekt hit for å planlegge hele uka.</li>}
+        {ukeblokker.length === 0 && kanPlanlegges && <li className="text-sm text-text-secondary">{drar ? "Slipp her for å planlegge hele uka" : "Dra et prosjekt hit for å planlegge hele uka."}</li>}
       </ul>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -478,13 +500,15 @@ function DagCelle(p: {
     data: { omfang: "dag", dato: p.dato } satisfies DropData,
     disabled: !kanPlanlegges,
   });
+  const drar = useDndContext().active !== null;
   const ledig = Math.max(0, p.tilgjengelig - p.planlagt);
   return (
     <div
       ref={setNodeRef}
       className="min-h-20 rounded-lg border p-2 text-xs"
       style={{
-        borderColor: isOver ? "var(--brand)" : "var(--surface-border)",
+        borderColor: isOver || (drar && kanPlanlegges) ? "var(--brand)" : "var(--surface-border)",
+        borderStyle: drar && kanPlanlegges && !isOver ? "dashed" : undefined,
         background: isOver ? "var(--brand-soft)" : kanPlanlegges ? "var(--surface-card)" : "var(--background)",
         opacity: kanPlanlegges ? 1 : 0.6,
       }}
@@ -532,8 +556,9 @@ function BlokkChip({
       className={`inline-flex items-center gap-1 rounded-md border border-surface-border bg-surface-card ${kompakt ? "px-1.5 py-0.5" : "px-2 py-1"} text-sm`}
       style={{ opacity: isDragging ? 0.4 : 1, borderLeft: `4px solid ${farge}` }}
     >
-      <span ref={setNodeRef} {...listeners} {...attributes} className="cursor-grab truncate" aria-label={`Flytt ${navn}, ${fmt(blokk.timer)} timer`} style={{ maxWidth: kompakt ? "7rem" : "14rem" }}>
-        {navn}
+      <span ref={setNodeRef} {...listeners} {...attributes} className="inline-flex cursor-grab items-center gap-1.5 active:cursor-grabbing" title="Dra for å flytte" aria-label={`Flytt ${navn}, ${fmt(blokk.timer)} timer`} style={{ maxWidth: kompakt ? "7rem" : "14rem" }}>
+        <Håndtak className="h-3.5 w-2.5 text-text-secondary" />
+        <span className="truncate">{navn}</span>
       </span>
       <button className={knapp} onClick={() => endre(blokk.id, { timer: blokk.timer - 0.5 })} disabled={blokk.timer <= 0.5} aria-label={`Trekk fra en halvtime på ${navn}`}>
         −
@@ -674,14 +699,16 @@ function UkeKalender(p: {
   const uke = p.uker[i];
   const dager = [0, 1, 2, 3, 4].map((d) => leggTilDagerISO(uke.mandag, d));
   const ukeblokker = p.blokker.filter((b) => b.omfang === "uke" && b.dato === uke.mandag);
+  const kanPlanlegges = uke.tilgjengeligeFramover > 0;
   const { setNodeRef: ukeRef, isOver: overUke } = useDroppable({
     id: `uke:${uke.mandag}`,
     data: { omfang: "uke", dato: uke.mandag } satisfies DropData,
+    disabled: !kanPlanlegges,
   });
+  const drar = useDndContext().active !== null;
 
   const planlagtPerDag = dager.map((d) => sum(p.perDag.get(d) ?? []));
   const timerHøyde = Math.max(7.5, ...planlagtPerDag);
-  const ledig = uke.uplanlagt;
 
   return (
     <section aria-label={`Kalender, uke ${uke.ukenr}`} className="space-y-4">
@@ -690,27 +717,21 @@ function UkeKalender(p: {
           <button className="knapp knapp-sekundær px-2.5" onClick={() => p.velg(p.uker[i - 1].mandag)} disabled={i <= 0} aria-label="Forrige uke">
             ←
           </button>
-          <button className="knapp knapp-sekundær" onClick={() => p.velg(p.uker[0].mandag)} disabled={i === 0}>
-            Denne uka
-          </button>
           <button className="knapp knapp-sekundær px-2.5" onClick={() => p.velg(p.uker[i + 1].mandag)} disabled={i >= p.uker.length - 1} aria-label="Neste uke">
             →
           </button>
+          {i > 0 && (
+            <button className="knapp knapp-sekundær" onClick={() => p.velg(p.uker[0].mandag)}>
+              {p.uker[0].tid === "nå" ? "Denne uka" : `Til uke ${p.uker[0].ukenr}`}
+            </button>
+          )}
           <h2 className="ml-1 text-lg font-semibold tracking-tight">
             Uke {uke.ukenr} <span className="font-normal text-text-secondary">· {ukeEtikett(uke.mandag)}</span>
           </h2>
         </div>
         <div className="text-sm">
-          {ledig > 0 ? (
-            <span className="font-medium" style={{ color: "var(--status-critical)" }}>
-              ! {fmt(ledig)} t ledig
-            </span>
-          ) : (
-            <span className="text-text-secondary">✓ Fullt planlagt</span>
-          )}
-          <span className="ml-3 text-text-secondary">
-            fakturerbart {prosent(uke.tilgjengeligeFramover > 0 ? uke.planlagtFakturerbartFramover / uke.tilgjengeligeFramover : 0)}
-          </span>
+          <UkeStatusTekst uke={uke} />
+          {kanPlanlegges && <span className="ml-3 text-text-secondary">fakturerbart {prosent(uke.planlagtFakturerbartFramover / uke.tilgjengeligeFramover)}</span>}
         </div>
       </div>
 
@@ -726,9 +747,9 @@ function UkeKalender(p: {
               u.mandag === uke.mandag ? "border-brand bg-brand-soft text-brand-tekst" : "border-surface-border bg-surface-card text-text-secondary"
             }`}
           >
-            <span className="h-2 w-2 rounded-full" style={{ background: u.uplanlagt > 0 ? "var(--status-critical)" : "var(--status-good)" }} aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full" style={{ background: u.uplanlagt > 0 ? "var(--status-critical)" : u.tilgjengeligeFramover > 0 ? "var(--status-good)" : "var(--text-secondary)" }} aria-hidden="true" />
             Uke {u.ukenr}
-            <span className="sr-only">{u.uplanlagt > 0 ? `, ${fmt(u.uplanlagt)} timer ledig` : ", fullt planlagt"}</span>
+            <span className="sr-only">{u.uplanlagt > 0 ? `, ${fmt(u.uplanlagt)} timer ledig` : u.tilgjengeligeFramover > 0 ? ", fullt planlagt" : ", ingen arbeidstid"}</span>
           </button>
         ))}
       </div>
@@ -760,12 +781,18 @@ function UkeKalender(p: {
               ref={ukeRef}
               aria-label={`Hele uke ${uke.ukenr}`}
               className="flex min-h-12 flex-wrap items-center gap-2 border-l border-surface-border px-2 py-2 transition"
-              style={{ background: overUke ? "var(--brand-soft)" : undefined, outline: overUke ? "2px solid var(--brand)" : undefined }}
+              style={slippStil(overUke, drar && kanPlanlegges)}
             >
               {ukeblokker.map((b) => (
                 <BlokkChip key={b.id} blokk={b} navn={p.navn(b.prosjektId)} farge={prosjektFarge(b.prosjektId, p.prosjekter)} endre={p.endre} slett={p.slett} />
               ))}
-              {ukeblokker.length === 0 && <span className="text-xs text-text-secondary">Dra et prosjekt hit for å fordele timer over hele uka</span>}
+              {drar && kanPlanlegges ? (
+                <span className="text-xs font-semibold text-brand-tekst">Slipp her for å fordele timene over uka</span>
+              ) : (
+                ukeblokker.length === 0 && (
+                  <span className="text-xs text-text-secondary">{kanPlanlegges ? "Dra et prosjekt hit for å fordele timene over uka" : "Ingen arbeidstid å planlegge denne uka"}</span>
+                )
+              )}
             </div>
           </div>
 
@@ -800,7 +827,7 @@ function UkeKalender(p: {
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <LeggTilSkjema uke={uke} dager={dager} idag={p.idag} fravær={p.fravær} {...p.skjema} />
-        <span className="text-xs text-text-secondary">Skraverte blokker kommer fra planen for hele uka.</span>
+        <span className="text-xs text-text-secondary">Skraverte blokker kommer fra «Hele uka». Dra i nederste kant av en blokk for å endre lengden.</span>
       </div>
     </section>
   );
@@ -827,6 +854,8 @@ function DagKolonne(p: {
     disabled: !kanPlanlegges,
   });
 
+  const drar = useDndContext().active !== null;
+
   // Ukeplanens andel først (skravert, ikke flyttbar), så dagens egne blokker.
   const blokkMap = new Map(p.blokker.map((b) => [b.id, b]));
   const fraUka = p.planlagt.filter((x) => blokkMap.get(x.blokkId)?.omfang === "uke");
@@ -851,10 +880,10 @@ function DagKolonne(p: {
       className="relative border-l border-surface-border"
       style={{
         height: p.høyde * TIME_PX,
-        backgroundColor: isOver ? "var(--brand-soft)" : !kanPlanlegges ? "var(--surface-sunken)" : undefined,
+        backgroundColor: !kanPlanlegges ? "var(--surface-sunken)" : undefined,
         backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${TIME_PX - 1}px, var(--grid) ${TIME_PX - 1}px, var(--grid) ${TIME_PX}px)`,
-        outline: isOver ? "2px solid var(--brand)" : undefined,
-        outlineOffset: -2,
+        // Ledig tid har sin egen stiplede ramme, så kolonnen trenger den bare når dagen er full.
+        ...slippStil(isOver, drar && kanPlanlegges && fri <= 0),
       }}
     >
       {plassert.map((x) =>
@@ -881,16 +910,17 @@ function DagKolonne(p: {
       )}
       {kanPlanlegges && fri > 0 && (
         <div
-          className="absolute inset-x-1 flex items-start justify-center rounded-md border border-dashed pt-1 text-[11px] font-medium"
+          className="absolute inset-x-1 flex flex-col items-center rounded-md border border-dashed pt-1 text-center text-[11px] font-medium"
           style={{
             top: start * TIME_PX + 2,
             height: fri * TIME_PX - 4,
-            borderColor: "var(--status-critical)",
-            color: "var(--status-critical)",
-            background: "var(--status-critical-bg)",
+            borderColor: drar ? "var(--brand)" : "var(--status-critical)",
+            color: isOver ? "var(--foreground)" : drar ? "var(--brand-tekst)" : "var(--status-critical)",
+            background: isOver ? "color-mix(in srgb, var(--brand) 40%, var(--surface-card))" : drar ? "var(--brand-soft)" : "var(--status-critical-bg)",
           }}
         >
           {fmt(fri)} t ledig
+          {fri >= 1 && <span className={drar ? "font-semibold" : "font-normal text-text-secondary"}>{drar ? "Slipp her" : "Dra et prosjekt hit"}</span>}
         </div>
       )}
       {!kanPlanlegges && <div className="absolute inset-x-0 top-2 text-center text-[11px] text-text-secondary">{passert ? "Passert" : "Fri"}</div>}
@@ -953,8 +983,11 @@ function KalenderBlokk(p: {
         opacity: isDragging ? 0.4 : 1,
       }}
     >
-      <div ref={setNodeRef} {...listeners} {...attributes} className="h-full cursor-grab px-2 py-1" aria-label={`Flytt ${p.navn}, ${fmt(timer)} timer`}>
-        <div className="truncate pr-4 font-semibold">{p.navn}</div>
+      <div ref={setNodeRef} {...listeners} {...attributes} className="h-full cursor-grab px-2 py-1 active:cursor-grabbing" title="Dra for å flytte" aria-label={`Flytt ${p.navn}, ${fmt(timer)} timer`}>
+        <div className="flex items-center gap-1 pr-4 font-semibold">
+          <Håndtak className="h-3 w-2 text-text-secondary" />
+          <span className="truncate">{p.navn}</span>
+        </div>
         <div className="tabular-nums text-text-secondary">
           {klokke(p.start)}–{klokke(p.start + timer)} · {fmt(timer)} t
         </div>
@@ -982,7 +1015,25 @@ function KalenderBlokk(p: {
   );
 }
 
+/** Ledig tid, fullt planlagt, eller ingen arbeidstid igjen i uka. */
+function UkeStatusTekst({ uke }: { uke: Ukestatus }) {
+  if (uke.uplanlagt > 0) {
+    return (
+      <span className="font-medium" style={{ color: "var(--status-critical)" }}>
+        ! {fmt(uke.uplanlagt)} t ledig
+      </span>
+    );
+  }
+  return <span className="text-text-secondary">{uke.tilgjengeligeFramover > 0 ? "✓ Fullt planlagt" : "Ingen arbeidstid"}</span>;
+}
+
 // --- Hjelpere ---
+
+/** Viser hvor man kan slippe: stiplet ramme mens man drar, fylt når man er over. */
+function slippStil(over: boolean, kanSlippes: boolean): React.CSSProperties {
+  if (over) return { backgroundColor: "var(--brand-soft)", outline: "2px solid var(--brand)", outlineOffset: -2 };
+  return kanSlippes ? { outline: "2px dashed var(--brand)", outlineOffset: -2 } : {};
+}
 
 function sum(xs: { timer: number }[]): number {
   return xs.reduce((s, x) => s + x.timer, 0);

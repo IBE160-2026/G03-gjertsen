@@ -8,7 +8,7 @@ import {
   datoerIPeriode,
   fordelPlanblokker,
   fraværPerDag,
-  mandagIUke,
+  førstePlanuke,
   projisertFaktureringsgrad,
   tilgjengeligeTimerPåDag,
   ukenummer,
@@ -18,7 +18,7 @@ import {
 } from "./kapasitet";
 import type { Project, UtilizationSnapshot } from "./types";
 
-/** Samtalen kan planlegge i inneværende uke og de tre neste, som oversikten viser. */
+/** Samtalen kan planlegge i de fire ukene oversikten viser. */
 const ANTALL_UKER = 4;
 const UKEDAGER = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"];
 
@@ -66,7 +66,7 @@ export function lagSamtaleGrunnlag(
 ): SamtaleGrunnlag {
   const fravær = fraværPerDag(g.føringer);
   const plan = fordelPlanblokker(g.blokker, g.idag, fravær);
-  const sisteDag = leggTilDagerISO(mandagIUke(g.idag), ANTALL_UKER * 7 - 1);
+  const sisteDag = leggTilDagerISO(førstePlanuke(g), ANTALL_UKER * 7 - 1);
 
   const dager = datoerIPeriode(g.idag, sisteDag).flatMap((dato): SamtaleDag[] => {
     const tilgjengelig = tilgjengeligeTimerPåDag(dato, fravær);

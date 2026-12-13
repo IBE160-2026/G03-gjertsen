@@ -15,7 +15,7 @@ It builds on the product brief (`../../briefs/brief-ibe-160-ai-project-2026-09-1
 
 The product already exists in part (`webapp/`). Each requirement is marked **Built** or **New**, so the gap between this PRD and the code is visible.
 
-**Implementation status (2026-12-13):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 126 unit tests and 16 end-to-end test runs. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
+**Implementation status (2026-12-13):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 129 unit tests and 17 end-to-end test runs. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
 
 Vocabulary is fixed in §3 Glossary. Features are grouped in §4 with globally numbered requirements (FR-n). Inferences not confirmed by the product owner are tagged `[ASSUMPTION]` and indexed in §13. API mapping lives in `addendum.md`; every decision is logged in `.memlog.md`.
 
@@ -147,7 +147,8 @@ The dashboard shows up to three suggestions, each with an action, instead of onl
 The consultant can have a conversation about the hint and get help structuring the week. The dashboard invites them to, with ready-made questions and follow-ups. Realizes UJ-1.
 
 **Consequences (testable):**
-- The assistant can propose plan blocks for unplanned time in the current and the next three weeks. Nothing is saved until the consultant approves the proposal.
+- The conversation opens from a button in the lower right corner of every consultant page, and from the hint. On wide screens it sits beside the page, and it is kept when the consultant moves between pages.
+- The assistant can propose plan blocks for unplanned time in the four weeks shown on the dashboard. Nothing is saved until the consultant approves the proposal.
 - Every proposal is checked by rules, whoever wrote it: only the consultant's own and internal projects, whole half hours, and never more than the unplanned hours that day. The check is repeated on approval, so the same proposal cannot be added twice.
 - The app, not the language model, calculates the projected utilization shown with a proposal.
 - When the yearly target can no longer be reached, the answer says so.
@@ -170,7 +171,9 @@ A consultant can create a plan block by dragging a project onto a week or a day 
 
 **Consequences (testable):**
 - A week block covers the whole week; a day block covers that day only.
-- Plan blocks cannot be placed on past days or on days without available hours (weekends, public holidays).
+- Plan blocks cannot be placed on past days or on days without available hours (weekends, public holidays), nor on a week with no working time left.
+- The planner opens on the first week with working time left: on a weekend, that is the next week. *Changed 2026-12-13.*
+- Everything that can be dragged has a visible grip, and all valid drop targets are outlined while dragging. *Added 2026-12-13.*
 - Every drag-and-drop action has a keyboard/form equivalent.
 - The planner shows the current month and the next two; a week that spans two months is shown whole.
 - The default view is a week calendar (days as columns, hours from 08:00 downwards, a «whole week» row at the top for week blocks, as in common calendar tools); a month view lists all weeks with their capacity. *Added 2026-12-10 at the product owner’s request.*

@@ -8,8 +8,9 @@ import { Planlegger } from "./Planlegger";
 
 export const dynamic = "force-dynamic";
 
-export default async function PlanleggSide({ params }: PageProps<"/konsulent/[id]/planlegg">) {
+export default async function PlanleggSide({ params, searchParams }: PageProps<"/konsulent/[id]/planlegg">) {
   const { id } = await params;
+  const { uke } = await searchParams;
   const { bruker, konsulent } = await krevKonsulentSide(id);
   const idag = hentAsOfDate();
   const [år, mnd] = idag.split("-").map(Number);
@@ -24,7 +25,7 @@ export default async function PlanleggSide({ params }: PageProps<"/konsulent/[id
     <AppShell bruker={bruker} aktiv={`/konsulent/${id}/planlegg`}>
       <h1 className="mb-1 text-2xl font-semibold tracking-tight sm:text-3xl">Planlegg</h1>
       <p className="mb-4 text-text-secondary">
-        Dra prosjekter inn i kalenderen — på en dag, eller i «Hele uka» for å fordele timer over uka. Ledig tid er markert rødt.
+        Fyll den ledige tiden, som er markert rødt, med prosjektene dine.
       </p>
       <Planlegger
         konsulentId={id}
@@ -36,6 +37,7 @@ export default async function PlanleggSide({ params }: PageProps<"/konsulent/[id
         føringer={føringer}
         startBlokker={hentPlanblokker(id)}
         sisteDag={sisteDag}
+        visUke={typeof uke === "string" ? uke : undefined}
       />
     </AppShell>
   );

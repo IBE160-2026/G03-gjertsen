@@ -211,6 +211,15 @@ export function projisertFaktureringsgrad(g: KapasitetGrunnlag, til: string): nu
   return tilgjengelige > 0 ? fakturerbart / tilgjengelige : 0;
 }
 
+/**
+ * Mandagen i første uke det går an å planlegge i. Er arbeidsdagene i
+ * inneværende uke over (f.eks. en søndag), er det neste uke med arbeidstid.
+ */
+export function førstePlanuke(g: KapasitetGrunnlag): string {
+  const uker = ukeoversikt(g, g.idag, 6);
+  return (uker.find((u) => u.tilgjengeligeFramover > 0) ?? uker[0]).mandag;
+}
+
 export interface Årsstatus {
   /** Faktureringsgraden ved årets slutt hvis dagens plan følges. */
   årsprognose: number;

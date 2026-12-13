@@ -4,8 +4,8 @@ import Link from "next/link";
 import { AppShell, Kort, Nøkkeltall, SideTopp } from "@/components/AppShell";
 import { Forslag } from "@/components/Forslag";
 import { HintKort } from "@/components/HintKort";
-import { HintSamtale } from "@/components/HintSamtale";
 import { Avatar, Ikon } from "@/components/Ikon";
+import { SpørOmHint } from "@/components/SporOmHint";
 import { StatusBadge } from "@/components/StatusBadge";
 import { UkeHistorikk } from "@/components/UkeHistorikk";
 import { UtilizationMeter } from "@/components/UtilizationMeter";
@@ -14,7 +14,7 @@ import { beregnSnapshot, lagKapasitetGrunnlag } from "@/lib/domain";
 import { tall, timer } from "@/lib/format";
 import { lagForslag } from "@/lib/handlinger";
 import { ekstremPeriode, månedsgrader } from "@/lib/innsikt";
-import { mandagIUke, ukeoversikt } from "@/lib/kapasitet";
+import { førstePlanuke, mandagIUke, ukeoversikt } from "@/lib/kapasitet";
 import { ledigeProsjekter } from "@/lib/samarbeid";
 import { krevKonsulentSide } from "@/lib/side";
 import { hentForespørsler, hentMeldinger } from "@/lib/store";
@@ -32,7 +32,7 @@ export default async function KonsulentOversikt({ params }: PageProps<"/konsulen
   const g = lagKapasitetGrunnlag(id)!;
 
   const historikk = ukeoversikt(g, leggTilDagerISO(g.idag, -12 * 7), 13).filter((u) => u.tid === "fortid").slice(-12);
-  const framover = ukeoversikt(g, g.idag, 4);
+  const framover = ukeoversikt(g, førstePlanuke(g), 4);
   const ledigFramover = framover.reduce((s, u) => s + u.uplanlagt, 0);
 
   // Handlingsrettede forslag (PRD FR-26).
@@ -153,7 +153,7 @@ export default async function KonsulentOversikt({ params }: PageProps<"/konsulen
                         ! {timer(u.uplanlagt)} t ledig
                       </div>
                     ) : (
-                      <div className="text-text-secondary">✓ Fullt planlagt</div>
+                      <div className="text-text-secondary">{u.tilgjengeligeFramover > 0 ? "✓ Fullt planlagt" : "Ingen arbeidstid"}</div>
                     )}
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-progress-track" aria-hidden="true">
                       <div className="h-full rounded-full bg-progress-fill" style={{ width: `${andel * 100}%` }} />
@@ -168,7 +168,7 @@ export default async function KonsulentOversikt({ params }: PageProps<"/konsulen
         <div className="space-y-4 sm:space-y-5">
           <Kort tittel="Snakk om uka di">
             <HintKort key={snapshot.hint} hint={snapshot.hint} />
-            <HintSamtale konsulentId={id} />
+            <SpørOmHint />
           </Kort>
 
           <Kort tittel="Forslag til deg">

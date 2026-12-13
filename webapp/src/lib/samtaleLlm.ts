@@ -102,6 +102,8 @@ export function harUkjenteTall(svar: string, plan: PlanLinje[], kilder: string[]
     for (const nøkkel of ["alt", l.dato, l.prosjektId]) summer.set(nøkkel, (summer.get(nøkkel) ?? 0) + l.timer);
   }
   for (const sum of summer.values()) kjente.add(sum);
+  // «94 %» er greit når dataene sier 94,3 %.
+  for (const n of [...kjente]) kjente.add(Math.round(n));
   return tallITekst(svar)
     .map(Number)
     .some((n) => !(Number.isInteger(n) && n <= 10) && !kjente.has(n));

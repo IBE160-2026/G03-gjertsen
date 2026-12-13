@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { tall, timer } from "@/lib/format";
+import { mandagIUke } from "@/lib/kapasitet";
 import { Ikon } from "./Ikon";
 
 interface Plan {
@@ -24,11 +25,18 @@ interface Innlegg {
   ukjenteTall?: boolean;
 }
 
-const START = ["Hjelp meg å strukturere uka", "Hvorfor får jeg dette hintet?", "Hvilke prosjekter er ledige?"];
+export const STARTSPØRSMÅL = ["Hjelp meg å strukturere uka", "Hvorfor får jeg dette hintet?", "Hvilke prosjekter er ledige?"];
 
-export function HintSamtale({ konsulentId }: { konsulentId: string }) {
+export const ÅPNE_CHAT = "åpne-chat";
+
+/** Åpner chatten fra hvor som helst på siden, og stiller spørsmålet. */
+export function åpneChat(spørsmål: string) {
+  window.dispatchEvent(new CustomEvent(ÅPNE_CHAT, { detail: spørsmål }));
+}
+
+export function HintSamtale({ konsulentId, påNaviger }: { konsulentId: string; påNaviger: () => void }) {
   const [innlegg, setInnlegg] = useState<Innlegg[]>([]);
-  const [valg, setValg] = useState(START);
+  const [valg, setValg] = useState(STARTSPØRSMÅL);
   const [tekst, setTekst] = useState("");
   const [venter, setVenter] = useState(false);
   const [feil, setFeil] = useState("");
@@ -39,6 +47,13 @@ export function HintSamtale({ konsulentId }: { konsulentId: string }) {
     const siste = logg.current?.lastElementChild as HTMLElement | null | undefined;
     if (siste) logg.current?.scrollTo({ top: siste.offsetTop });
   }, [innlegg, venter]);
+
+  // Uten avhengigheter: lytteren skal alltid bruke den nyeste samtalen.
+  useEffect(() => {
+    const spør = (e: Event) => send((e as CustomEvent<string>).detail);
+    window.addEventListener(ÅPNE_CHAT, spør);
+    return () => window.removeEventListener(ÅPNE_CHAT, spør);
+  });
 
   async function send(melding: string) {
     const ren = melding.trim();
@@ -69,11 +84,13 @@ export function HintSamtale({ konsulentId }: { konsulentId: string }) {
   }
 
   return (
-    <div className="mt-4 border-t border-surface-border pt-4">
+    <div className="flex min-h-0 flex-1 flex-col p-4">
       {innlegg.length === 0 ? (
-        <p className="text-sm text-text-secondary">Lurer du på noe, eller vil du ha hjelp til å fylle uka? Spør i vei.</p>
+        <p className="flex-1 text-sm leading-relaxed text-text-secondary">
+          Hei! Jeg kan forklare hintet ditt og foreslå en plan for uka. Ingenting legges inn i planen før du godkjenner det.
+        </p>
       ) : (
-        <div ref={logg} role="log" aria-label="Samtale om uka" tabIndex={0} className="relative max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+        <div ref={logg} role="log" aria-label="Samtale om uka" tabIndex={0} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
           {innlegg.map((m, i) => (
             <div key={i} className={m.rolle === "bruker" ? "flex justify-end" : ""}>
               <div
@@ -83,7 +100,7 @@ export function HintSamtale({ konsulentId }: { konsulentId: string }) {
               >
                 <span className="sr-only">{m.rolle === "bruker" ? "Du: " : "Assistenten: "}</span>
                 <p className="whitespace-pre-line">{m.tekst}</p>
-                {m.plan && <Planforslag konsulentId={konsulentId} plan={m.plan} aktiv={i === innlegg.length - 1 && !venter} />}
+                {m.plan && <Planforslag konsulentId={konsulentId} plan={m.plan} aktiv={i === innlegg.length - 1 && !venter} påNaviger={påNaviger} />}
                 {m.rolle === "assistent" && (
                   <p className="mt-1.5 text-xs text-text-secondary">
                     {m.kilde === "llm" ? "Skrevet av KI, som kan ta feil." : "Regelbasert svar."}
@@ -135,7 +152,7 @@ export function HintSamtale({ konsulentId }: { konsulentId: string }) {
   );
 }
 
-function Planforslag({ konsulentId, plan, aktiv }: { konsulentId: string; plan: Plan; aktiv: boolean }) {
+function Planforslag({ konsulentId, plan, aktiv, påNaviger }: { konsulentId: string; plan: Plan; aktiv: boolean; påNaviger: () => void }) {
   const router = useRouter();
   const [status, setStatus] = useState<"klar" | "lagrer" | "lagret" | "avslått">("klar");
   const [feil, setFeil] = useState("");
@@ -182,7 +199,7 @@ function Planforslag({ konsulentId, plan, aktiv }: { konsulentId: string; plan: 
       {status === "lagret" && (
         <p role="status" className="mt-2 flex flex-wrap items-center gap-1 font-medium">
           <Ikon navn="sjekk" className="h-4 w-4" /> Lagt inn i planen.
-          <Link href={`/konsulent/${konsulentId}/planlegg`} className="lenke">
+          <Link href={`/konsulent/${konsulentId}/planlegg?uke=${mandagIUke(plan.linjer[0].dato)}`} onClick={påNaviger} className="lenke">
             Se planleggeren
           </Link>
         </p>

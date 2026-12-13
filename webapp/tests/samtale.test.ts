@@ -96,6 +96,7 @@ describe("harUkjenteTall", () => {
   it("godtar tall fra dataene og summer av planen, men ikke oppdiktede", () => {
     const plan = [{ dato: "2026-11-02", prosjektId: "p1", timer: 7.5 }, { dato: "2026-11-03", prosjektId: "p1", timer: 7.5 }];
     expect(harUkjenteTall("Du er 42 timer bak, så vi bruker 15 timer.", plan, ["42 timer"])).toBe(false);
+    expect(harUkjenteTall("Du er på 94 %.", [], ["94,3 %"])).toBe(false);
     expect(harUkjenteTall("Du når 93 % i år.", plan, ["42 timer"])).toBe(true);
   });
 });

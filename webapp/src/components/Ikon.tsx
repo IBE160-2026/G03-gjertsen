@@ -11,6 +11,7 @@ const STIER = {
   team: "M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 10a3 3 0 100-6 3 3 0 000 6zM22 19v-1a4 4 0 00-3-3.87M16 4.13A3 3 0 0116 10",
   kapasitet: "M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16",
   logo: "M12 2l8.5 5v10L12 22l-8.5-5V7L12 2zM12 8v8M8.5 10l3.5 2 3.5-2",
+  ki: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 16v4M17 18h4",
   ut: "M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4 4-4M6 12h10",
   pil: "M5 12h14M13 6l6 6-6 6",
   sjekk: "M5 12l4 4 10-10",
@@ -23,6 +24,15 @@ export function Ikon({ navn, className = "h-5 w-5" }: { navn: IkonNavn; classNam
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <path d={STIER[navn]} />
+    </svg>
+  );
+}
+
+/** Seks prikker: det vanlige tegnet på at noe kan dras. */
+export function Håndtak({ className = "h-4 w-3" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 12 16" fill="currentColor" className={`shrink-0 ${className}`} aria-hidden="true">
+      {[3, 8, 13].flatMap((y) => [3.5, 8.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.4} />))}
     </svg>
   );
 }

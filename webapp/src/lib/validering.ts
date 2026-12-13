@@ -104,6 +104,10 @@ export function validerPlanblokk(body: unknown, ctx: PlanblokkKontekst): Planblo
     if (ukedag !== 0) return { ok: false, feil: "En ukeblokk må starte på en mandag." };
     const søndag = leggTilDagerISO(dato, 6);
     if (søndag < ctx.idag) return { ok: false, feil: "Du kan ikke planlegge i en uke som er passert." };
+    const dager = [0, 1, 2, 3, 4, 5, 6].map((n) => leggTilDagerISO(dato, n));
+    if (!dager.some((d) => d >= ctx.idag && ctx.tilgjengeligPåDag(d) > 0)) {
+      return { ok: false, feil: "Uka har ingen arbeidstid igjen å planlegge." };
+    }
     if (timer > 60) return { ok: false, feil: "Maks 60 timer på en ukeblokk." };
   } else {
     if (dato < ctx.idag) return { ok: false, feil: "Du kan ikke planlegge på en dag som er passert." };

@@ -121,7 +121,7 @@ export function AppShell({
         </a>
       </header>
 
-      <main className={`mx-auto w-full ${bredde} px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10`}>{children}</main>
+      <main className={`mx-auto w-full ${bredde} px-4 pb-36 pt-6 sm:px-6 lg:px-10 lg:pb-24 lg:pt-10`}>{children}</main>
 
       {/* Bunnmeny (mobil) */}
       <nav aria-label="Hovedmeny" className="fixed inset-x-0 bottom-0 z-20 grid border-t border-surface-border bg-surface-card/95 backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${menyer.length}, minmax(0, 1fr))` }}>

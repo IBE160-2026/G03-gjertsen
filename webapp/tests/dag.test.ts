@@ -83,6 +83,10 @@ describe("validerPlanblokk (PRD FR-4)", () => {
     expect(validerPlanblokk({ prosjektId: "p1", omfang: "uke", dato: "2026-10-26", timer: 10 }, pctx).ok).toBe(false);
   });
 
+  it("avviser ukeblokker når arbeidsdagene i uka er over", () => {
+    expect(validerPlanblokk({ prosjektId: "p1", omfang: "uke", dato: "2026-11-02", timer: 7.5 }, { ...pctx, idag: "2026-11-08" })).toMatchObject({ ok: false, feil: expect.stringContaining("ingen arbeidstid") });
+  });
+
   it("avviser dagsblokker i fortiden og på dager uten tilgjengelige timer", () => {
     expect(validerPlanblokk({ prosjektId: "p1", omfang: "dag", dato: "2026-11-03", timer: 2 }, pctx).ok).toBe(false);
     expect(validerPlanblokk({ prosjektId: "p1", omfang: "dag", dato: "2026-11-07", timer: 2 }, pctx).ok).toBe(false);
