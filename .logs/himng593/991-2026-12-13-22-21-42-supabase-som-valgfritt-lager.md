@@ -21,3 +21,24 @@ Brukeren ville ha appen «på Supabase». Valgt sammen med brukeren: Supabase so
 
 ### Åpne punkter
 - Supabase-prosjektet er ikke laget. Brukeren må lage det, legge `SUPABASE_DB_URL` i `.env.local`, kjøre `npm run db:seed` og teste med `DATA_BACKEND=supabase` mot ekte Supabase.
+
+## 2026-12-13 kl. 22:26 — HiMNg593
+
+### Oppgave
+Brukeren ba om å få appen «hostet på Supabase»: koble den til det nye Supabase-prosjektet og fylle databasen.
+
+### Plan
+- Bruke oppsettet fra forrige økt: `SUPABASE_DB_URL` og `DATA_BACKEND=supabase` i `webapp/.env.local`, deretter `npm run db:seed`.
+- Verifisere lesing og skriving mot ekte Supabase.
+
+### Resultat
+- Prosjekt i `eu-west-1`, Session pooler på `aws-1-eu-west-1.pooler.supabase.com:5432`. `.env.local` er oppdatert (gitignorert).
+- Databasen var tom før seeding. Seed ga 30 konsulenter, 3 ledere, 2 porteføljer, 8 prosjekter, 13 897 timeføringer, 312 planblokker og 2 meldinger.
+- `next build` og 109 enhetstester er grønne. Appen lastet dataene på ca. 1,6 s, og fem innloggede sider for konsulent og leder svarte 200 med riktig navn.
+- Skriving og sletting verifisert med en midlertidig testrad gjennom `lagring/supabase.ts` (raden er fjernet). Ikke testet gjennom skjemaene i nettleseren.
+- Supabase sin sikkerhetssjekk ga bare INFO om RLS uten policyer, som er med vilje.
+- Løste det åpne punktet om å teste mot ekte Supabase.
+
+### Åpne punkter
+- Selve Next.js-appen kjører fortsatt bare lokalt. Supabase hoster databasen, ikke Next.js-servere; en offentlig adresse krever en egen vert med én fast server.
+- Databasepassordet ble delt i chatten og bør byttes i Supabase, og deretter i `webapp/.env.local`.
