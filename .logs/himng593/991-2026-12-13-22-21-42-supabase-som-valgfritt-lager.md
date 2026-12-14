@@ -81,3 +81,19 @@ Publisere appen på Render og kontrollere den offentlige adressen.
 
 ### Åpne punkter
 - Bytt databasepassordet til et som ikke er delt i chat, og oppdater det i Render og `webapp/.env.local`.
+
+## 2026-12-14 kl. 22:06 — HiMNg593
+
+### Oppgave
+Bytte databasepassordet, siden det gamle var delt i en KI-chat.
+
+### Plan
+- Niklas bytter passordet i Supabase og oppdaterer Render. Deretter kontrolleres den offentlige siden.
+
+### Resultat
+- Det gamle passordet avvises av databasen.
+- Den offentlige siden svarer med data og har den nye bunnteksten uten studentnummer.
+- `webapp/.env.local` har fortsatt det gamle passordet. Det påvirker ikke den lokale appen, som bruker JSON-filer.
+
+### Åpne punkter
+Ingen.
