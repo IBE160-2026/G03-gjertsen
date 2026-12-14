@@ -21,3 +21,5 @@
 - [ ] 2026-12-14 [bunntekst-og-status](983-2026-12-14-00-35-16-bunntekst-og-status.md) — fyll ut [DINE ORD] i refleksjonsrapporten og lever i WISEflow innen 15.12.2026
 - [ ] 2026-12-14 [prompter-og-readme](982-2026-12-14-21-44-47-prompter-og-readme.md) — rett i PRD-en (status og Open Question 1) at Tripletex er verifisert mot testmiljøet 13.12
 - [ ] 2026-12-14 [prompter-og-readme](982-2026-12-14-21-44-47-prompter-og-readme.md) — forklar at `architecture/technology.md` er en mal fra faglærer, ikke appens egen arkitektur
+- [ ] 2026-12-14 [bunntekst-og-status](983-2026-12-14-00-35-16-bunntekst-og-status.md) — kjør Manual Deploy på Render, så den nye bunnteksten kommer ut
+- [ ] 2026-12-14 [bunntekst-og-status](983-2026-12-14-00-35-16-bunntekst-og-status.md) — avgjør om det gamle nummeret skal fjernes fra Git-historikken
