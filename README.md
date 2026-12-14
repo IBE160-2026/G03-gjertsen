@@ -47,6 +47,7 @@ AI-svar, Clockify, Tripletex og Supabase er valgfritt. Nøklene er forklart i [`
 
 - [`webapp/`](webapp/) — applikasjonen (Next.js og TypeScript), testdata og tester.
 - [`docs/prompter.md`](docs/prompter.md) — promptene som styrte utviklingen, koblet til krav, logger og commits.
+- [`docs/sporbarhet.md`](docs/sporbarhet.md) — hvert krav i PRD-en koblet til kode, tester og commits.
 - [`.logs/himng593/`](.logs/himng593/) — logg fra hver arbeidsøkt med KI, og [åpne punkter](.logs/himng593/issues.md).
 - [`_bmad-output/planning-artifacts/briefs/`](_bmad-output/planning-artifacts/briefs/) — product brief og tilbakemelding fra faglærer.
 - [`_bmad-output/planning-artifacts/prds/`](_bmad-output/planning-artifacts/prds/) — PRD (kravene appen vurderes mot), med beslutningslogg og egenvurdering.

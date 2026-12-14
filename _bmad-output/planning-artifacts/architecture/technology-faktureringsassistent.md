@@ -87,7 +87,7 @@ Nettleser (desktop / mobil)
 | Integrasjoner | `integrasjoner/clockify.ts` (REST, `X-Api-Key`), `integrasjoner/tripletex.ts` (sesjonstoken fra consumer + employee token, Basic auth), `konfig.ts` (kobling til konsulent), `skriv.ts` (skriving til Tripletex), `sync.ts` (speiler hentede føringer inn, idempotent på ekstern id) |
 | Samarbeid | `samarbeid.ts`: meldinger, ledige prosjekter, bli-med-forespørsler |
 | Testdata | `scripts/generate-seed.mts`: seedet RNG (mulberry32), reproduserbart, bare oppdiktede personer |
-| Tester | **Vitest** (109 enhetstester: beregningsregler mot fasiteksemplene, kapasitet, tilgang, validering, datalag/synk, Clockify, Tripletex med innspilte svar, LLM) |
+| Tester | **Vitest** (146 enhetstester: beregningsregler mot fasiteksemplene, kapasitet, tilgang, validering, datalag/synk, Clockify, Tripletex med innspilte svar, LLM) |
 
 **API-ruter (utvalg):** `/api/login`, `/api/logout`, `/api/consultants/[id]/timesheet`, `/dag/[dato]`, `/planblokker`,
 `/sync/[kilde]`, `/tripletex/send`, `/api/prosjekter/[pid]/apen` og `/bli-med`, `/api/meldinger`, `/api/foresporsler/[fid]`,

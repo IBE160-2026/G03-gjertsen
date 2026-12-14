@@ -2,7 +2,7 @@
 title: Faktureringsassistent — Planning, Insight and Integrations
 status: final
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 # PRD: Faktureringsassistent
@@ -15,7 +15,7 @@ It builds on the product brief (`../../briefs/brief-ibe-160-ai-project-2026-09-1
 
 The product already exists in part (`webapp/`). Each requirement is marked **Built** or **New**, so the gap between this PRD and the code is visible.
 
-**Implementation status (2026-12-13):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 146 unit tests and 17 end-to-end test runs. FR-22/FR-23 (Tripletex) are verified only against recorded API responses — see Open Question 1.
+**Implementation status (2026-12-14):** FR-1 to FR-27 are implemented in `webapp/` (the Built/New markers below record where each requirement started). Covered by 146 unit tests and 17 end-to-end test runs. FR-22/FR-23 (Tripletex) are tested against recorded API responses and were verified live against the Tripletex test environment on 2026-12-13. `docs/sporbarhet.md` maps each requirement to code, tests and commits.
 
 Vocabulary is fixed in §3 Glossary. Features are grouped in §4 with globally numbered requirements (FR-n). Inferences not confirmed by the product owner are tagged `[ASSUMPTION]` and indexed in §13. API mapping lives in `addendum.md`; every decision is logged in `.memlog.md`.
 
@@ -37,6 +37,7 @@ The product owner (Niklas Gjertsen) supplied the journeys, roles, scope and succ
 - **Roles:** the brief had one leader role and two or three test users; this PRD has three roles (FR-20).
 - **Planning:** the monthly hours-per-day form is replaced by the visual planner (§4.2). It still meets the brief's criterion that declaring upcoming work uses selection, not free text.
 - **Warning rule:** planned hours come from plan blocks, and December has its own coming period (§5).
+- **Role of the language model:** the brief limited it to rephrasing the hint. Since 2026-12-13 it can also hold a conversation and propose a week plan (FR-27), at the product owner's request. The core rule from the brief still holds: calculations are rule-based, every proposal is checked by rules, nothing is saved until the consultant approves, and rule-based answers are used without a key.
 - **New:** day frame, retrospective insight, open projects and messaging.
 
 ## 1. Vision
@@ -342,7 +343,7 @@ Any signed-in user can create a project from the planner or the day frame (name,
 #### FR-24: Integrations are optional and documented — *Built*
 The product runs fully with no keys. The README lists every key, what it enables and where to get it (lecturer requirement). `.env.example` is in Git; `.env.local` never is.
 
-`[NOTE FOR PM: FR-22/FR-23 can only be verified live with a Tripletex test account. Without one by 15.12, they are delivered tested against recorded responses only — state this in the README and reflection report.]`
+`[NOTE FOR PM: FR-22/FR-23 can only be verified live with a Tripletex test account. Without one by 15.12, they are delivered tested against recorded responses only — state this in the README and reflection report.]` *Resolved 2026-12-13: verified live against the test environment.*
 
 ## 5. Calculation Rules
 
@@ -394,7 +395,7 @@ FR-1 to FR-27.
 ## 10. Risks
 
 - **Scope against time.** 24 requirements, of which 17 are new, in six days. Mitigation: build in feature order §4.2 → 4.3 → 4.5 → 4.4 → 4.6/4.7 → 4.9, so the core planning and logging flows are finished first.
-- **Tripletex unverified live** (see note under FR-24).
+- **Tripletex unverified live** (see note under FR-24). *Resolved 2026-12-13.*
 
 ## 11. Success Metrics
 
@@ -414,7 +415,7 @@ Defined for a real pilot; in the course trial they are demonstrated on simulated
 
 ## 12. Open Questions
 
-1. Can we get a Tripletex test account before 15 December? (Affects verification of FR-22, FR-23.)
+1. Can we get a Tripletex test account before 15 December? (Affects verification of FR-22, FR-23.) **Answered 2026-12-13:** yes. Fetching, writing, changing and deleting were verified against the test environment.
 2. Should the standard day come from Tripletex (`/employee/standardTime`) instead of fixed 7.5 h? Deferred to after v1.
 
 ## 13. Assumptions Index
