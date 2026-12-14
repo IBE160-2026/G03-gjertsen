@@ -6,6 +6,8 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 Prøv den på <https://g03-gjertsen.onrender.com/>. Den første siden kan bruke litt tid på å laste.
 
+Nettsiden fungerer også på mobil, men å dra timer er ikke optimalt der per nå.
+
 ![Konsulentens oversikt med faktureringsgrad, timer per uke og forslag](docs/skjermbilder/oversikt.png)
 
 ## Kom i gang
